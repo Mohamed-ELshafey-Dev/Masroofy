@@ -1,18 +1,15 @@
 import 'package:flutter/material.dart';
 
-/// Masroofy theme configuration — light and dark modes.
+/// Theme tokens; DESIGN-apple.md is the source of truth and must change first.
 abstract final class AppTheme {
   /// Action blue — the primary on light surfaces.
   static const Color _primaryLight = Color(0xFF0066CC);
 
-  /// Primary on dark surfaces. Reuses the design system's
-  /// `primary-on-dark` token — do not introduce a second accent.
+  /// Primary on dark surfaces; do not add a second accent.
   static const Color _primaryDark = Color(0xFF2997FF);
 
-  /// Canvas behind all dark content.
   static const Color _canvasDark = Color(0xFF000000);
 
-  /// Cards, list rows and sheets — one elevation step above the dark canvas.
   static const Color _surfaceElevatedDark = Color(0xFF1C1C1E);
 
   /// Secondary text and captions on light surfaces (~5.1:1 on white).
@@ -36,7 +33,6 @@ abstract final class AppTheme {
         onSurfaceVariant: _inkSecondaryDark,
       );
 
-  // ── Light Theme ────────────────────────────────────────────────────────
   static ThemeData get light => ThemeData(
     useMaterial3: true,
     colorScheme: _lightScheme,
@@ -51,7 +47,6 @@ abstract final class AppTheme {
     ),
   );
 
-  // ── Dark Theme ─────────────────────────────────────────────────────────
   static ThemeData get dark => ThemeData(
     useMaterial3: true,
     colorScheme: _darkScheme,

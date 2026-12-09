@@ -1,12 +1,5 @@
-/// App-wide constants for Masroofy.
-///
-/// WHY centralize constants?
-/// - Hardcoded strings scattered across files are impossible to maintain.
-/// - When you need to add a category or change the default currency,
-///   you change ONE file — not grep through 30 widgets.
-/// - In interviews: "Where do you keep magic strings?" → "I don't use them."
+/// App-wide constants.
 abstract final class AppConstants {
-  /// App metadata
   static const String appName = 'Masroofy';
   static const String appNameAr = 'مصروفي';
   static const String appVersion = '1.0.0';
@@ -21,8 +14,7 @@ abstract final class AppConstants {
     'KWD', // Kuwaiti Dinar
   ];
 
-  /// Default spending categories with emoji identifiers.
-  /// These are used as defaults — users can customize later in premium.
+  /// Default spending categories; users can customize later (premium).
   static const List<String> defaultCategories = [
     '🍔 Food & Drinks',
     '🚗 Transport',

@@ -1,11 +1,4 @@
-/// Transaction type — income or expense.
-///
-/// WHY an enum instead of a String?
-/// - A String allows 'Expense', 'expenSE', 'debit', or any typo.
-/// - An enum is checked at compile time. If you try `TransactionType.salary`,
-///   the compiler errors immediately.
-/// - The `label` getter gives you the DB-safe lowercase string for Drift storage.
-/// - Companies expect enum-driven domain models. Raw strings = junior code.
+/// Income or expense; persisted as [label].
 enum TransactionType {
   income,
   expense;
@@ -13,8 +6,7 @@ enum TransactionType {
   /// Returns a lowercase label for database storage.
   String get label => name;
 
-  /// Parses a string from the database back to the enum.
-  /// Throws [ArgumentError] if the value doesn't match — fail fast, don't hide bugs.
+  /// Parses [value]; throws [ArgumentError] when unknown.
   static TransactionType fromString(String value) {
     return TransactionType.values.firstWhere(
       (e) => e.name == value.toLowerCase(),
@@ -22,11 +14,7 @@ enum TransactionType {
     );
   }
 
-  /// Fallible variant of [fromString] — returns `null` instead of throwing.
-  ///
-  /// WHY: rows read back from SQLite can hold corrupted or legacy values.
-  /// Throwing there turns a data problem into a crash; returning `null` lets
-  /// the data layer report it as a structured failure instead.
+  /// Like [fromString], but returns `null` for corrupt or legacy rows.
   static TransactionType? tryFromString(String value) {
     final normalized = value.toLowerCase();
     for (final type in values) {
