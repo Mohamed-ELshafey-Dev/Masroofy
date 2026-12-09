@@ -11,7 +11,6 @@ void main() {
   // Deliberately recognizable so the test can prove it never leaks into the UI.
   const sentinel = 'DEVELOPER-ONLY-MESSAGE';
 
-  // Every failure the presentation layer can receive.
   const failures = <Failure>[
     ValidationFailure(sentinel, code: ValidationCode.amountNotPositive),
     ValidationFailure(sentinel, code: ValidationCode.categoryEmpty),

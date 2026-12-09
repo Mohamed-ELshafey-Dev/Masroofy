@@ -7,9 +7,6 @@ import 'package:masroofy/features/transactions/domain/usecases/add_transaction_u
 
 import '../../../../helpers/fake_transaction_repository.dart';
 
-/// Validation lives in the use case, not the widget — these tests are the only
-/// thing standing between a bad input and the database, so every guard branch
-/// gets a case.
 void main() {
   group('AddTransactionUseCase', () {
     late FakeTransactionRepository repository;

@@ -2,14 +2,7 @@ import 'package:masroofy/core/error/result.dart';
 import 'package:masroofy/features/transactions/domain/entities/transaction_entity.dart';
 import 'package:masroofy/features/transactions/domain/repositories/transaction_repository.dart';
 
-/// Hand-written stand-in for [TransactionRepository], shared by the use case
-/// tests.
-///
-/// WHY a fake and not a Mockito mock: the project has no `mockito_generator`,
-/// so `@GenerateNiceMocks` would drag a codegen step into the test suite. A
-/// fake also records the arguments it was called with, which is what lets these
-/// tests assert *delegation* — that a use case passed the right entity through
-/// untouched — rather than only checking the returned value.
+/// Hand-written fake that records calls; the project has no Mockito codegen.
 class FakeTransactionRepository implements TransactionRepository {
   FakeTransactionRepository({
     this.getAllResult,
@@ -17,13 +10,11 @@ class FakeTransactionRepository implements TransactionRepository {
     this.deleteResult,
   });
 
-  /// Canned responses. Each falls back to a success when left null, so a test
-  /// only has to set the one it actually cares about.
+  /// Canned responses; null falls back to success.
   Result<List<TransactionEntity>>? getAllResult;
   Result<int>? saveResult;
   Result<void>? deleteResult;
 
-  /// Recorded calls, for assertions.
   int getAllCallCount = 0;
   int saveCallCount = 0;
   int deleteCallCount = 0;

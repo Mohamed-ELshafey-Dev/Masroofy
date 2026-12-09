@@ -94,7 +94,6 @@ void main() {
             .having((s) => s.failure, 'failure', isA<DatabaseFailure>()),
       ],
       verify: (_) {
-        // load() was never called — getAllCallCount stays 0
         expect(repository.getAllCallCount, 0);
       },
     );
