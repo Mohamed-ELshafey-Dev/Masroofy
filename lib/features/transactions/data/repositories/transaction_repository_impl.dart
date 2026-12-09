@@ -7,7 +7,6 @@ import '../../../../core/utils/transaction_type.dart';
 import '../../domain/entities/transaction_entity.dart';
 import '../../domain/repositories/transaction_repository.dart';
 
-// Register this implementation as the concrete driver for the abstract contract
 @LazySingleton(as: TransactionRepository)
 class TransactionRepositoryImpl implements TransactionRepository {
   final AppDatabase _db;
@@ -23,8 +22,7 @@ class TransactionRepositoryImpl implements TransactionRepository {
       for (final row in rows) {
         final type = TransactionType.tryFromString(row.type);
         if (type == null) {
-          // Bad data is not a database outage — report it as its own failure so
-          // the UI can tell "retry" apart from "your data is broken".
+          // Bad row data is not an outage; report UnexpectedFailure, not DatabaseFailure.
           return Failed(
             UnexpectedFailure(
               'Transaction ${row.id} has an unknown type "${row.type}"',
