@@ -16,7 +16,7 @@ class TransactionsInitial extends TransactionsState {
   const TransactionsInitial();
 }
 
-/// A load or delete operation is in progress.
+/// A load is in progress.
 class TransactionsLoading extends TransactionsState {
   const TransactionsLoading();
 }
