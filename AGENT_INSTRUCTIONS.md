@@ -102,6 +102,9 @@ The Drift column stays `text()`: write `type.label`, read with
   "No data" is decided once, in the Cubit (`Empty`), not re-checked in widgets.
 - **Error states hold the `Failure` object, not a formatted string**, so the UI
   can pick localized text (Phase 5).
+- Action failures that must keep the screen populated subclass the loaded state
+  (e.g. `TransactionsActionFailed extends TransactionsLoaded`) so the list
+  survives; consumers match the subclass **before** the base class.
 - Cubits contain **zero business logic**: call a use case, map `Result` → state.
   Validation and rules belong in use cases.
 - Cubits are `@injectable` (factory), never singletons — they are tied to a
@@ -165,7 +168,6 @@ copy generated code; implement in Flutter on top of the layers above.
 
 | Decision | Context |
 |---|---|
-| Shape of `TransactionsCubit.delete` outcome | On failure it emits `TransactionsError`, replacing the list state, so the list is lost from state. On success `load()` emits `Loading`, flashing a full-screen spinner. The existing doc comment claiming the list is "left as-is" is inaccurate until this is decided. |
 | Where transaction ordering lives | `142ecf7` removed `orderBy date desc` from `getAllTransactions`; it currently returns DB order. Dashboard "recent transactions" needs a defined order. Repository vs use case is undecided. |
 | Cross-screen refresh | Cubits are factories, so one screen saving a transaction does not notify another. `watchTransactions` was reverted in `142ecf7`; no replacement mechanism is chosen yet. |
 

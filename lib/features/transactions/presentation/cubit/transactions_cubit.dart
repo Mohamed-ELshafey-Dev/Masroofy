@@ -2,6 +2,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
 
 import '../../../../core/error/result.dart';
+import '../../domain/entities/transaction_entity.dart';
 import '../../domain/usecases/delete_transaction_usecase.dart';
 import '../../domain/usecases/get_transactions_usecase.dart';
 import 'transactions_state.dart';
@@ -17,7 +18,10 @@ class TransactionsCubit extends Cubit<TransactionsState> {
 
   Future<void> load() async {
     emit(const TransactionsLoading());
+    await _fetch();
+  }
 
+  Future<void> _fetch() async {
     final result = await _getTransactions();
 
     switch (result) {
@@ -30,15 +34,20 @@ class TransactionsCubit extends Cubit<TransactionsState> {
     }
   }
 
-  /// Deletes and reloads; failure currently replaces the list state (open decision).
+  /// Deletes and reloads without a spinner; a failed delete keeps the list.
   Future<void> delete(int id) async {
+    final current = switch (state) {
+      TransactionsLoaded(:final transactions) => transactions,
+      _ => const <TransactionEntity>[],
+    };
+
     final result = await _deleteTransaction(id);
 
     switch (result) {
       case Success():
-        await load();
+        await _fetch();
       case Failed(:final failure):
-        emit(TransactionsError(failure));
+        emit(TransactionsActionFailed(current, failure));
     }
   }
 }

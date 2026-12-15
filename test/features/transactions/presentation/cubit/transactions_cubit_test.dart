@@ -66,12 +66,10 @@ void main() {
     );
 
     blocTest<TransactionsCubit, TransactionsState>(
-      'delete reloads on success',
+      'delete reloads on success without Loading',
       build: () => buildCubit(),
       act: (cubit) => cubit.delete(1),
       expect: () => [
-        // load() is called after successful delete
-        const TransactionsLoading(),
         const TransactionsEmpty(),
       ],
       verify: (_) {
@@ -82,7 +80,31 @@ void main() {
     );
 
     blocTest<TransactionsCubit, TransactionsState>(
-      'delete emits Error on failure without Loading',
+      'delete emits ActionFailed preserving the list on failure',
+      build: () {
+        repository.getAllResult = Success([_entity(), _entity(id: 2)]);
+        return buildCubit();
+      },
+      act: (cubit) async {
+        await cubit.load();
+        repository.deleteResult =
+            const Failed(DatabaseFailure('delete failed'));
+        await cubit.delete(1);
+      },
+      skip: 2,
+      expect: () => [
+        isA<TransactionsActionFailed>()
+            .having((s) => s.transactions, 'transactions', hasLength(2))
+            .having((s) => s.failure, 'failure', isA<DatabaseFailure>()),
+      ],
+      verify: (_) {
+        expect(repository.deleteCallCount, 1);
+        expect(repository.getAllCallCount, 1);
+      },
+    );
+
+    blocTest<TransactionsCubit, TransactionsState>(
+      'delete from non-loaded state emits ActionFailed with empty list',
       build: () {
         repository.deleteResult =
             const Failed(DatabaseFailure('delete failed'));
@@ -90,7 +112,8 @@ void main() {
       },
       act: (cubit) => cubit.delete(1),
       expect: () => [
-        isA<TransactionsError>()
+        isA<TransactionsActionFailed>()
+            .having((s) => s.transactions, 'transactions', isEmpty)
             .having((s) => s.failure, 'failure', isA<DatabaseFailure>()),
       ],
       verify: (_) {
@@ -100,9 +123,9 @@ void main() {
   });
 }
 
-TransactionEntity _entity({double amount = 50}) {
+TransactionEntity _entity({int id = 1, double amount = 50}) {
   return TransactionEntity(
-    id: 1,
+    id: id,
     amount: amount,
     category: 'Food',
     type: TransactionType.expense,

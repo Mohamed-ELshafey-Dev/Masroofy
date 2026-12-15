@@ -2,9 +2,9 @@
 
 ## Where I Am
 
-- Phase: 2 — Transactions Cubit, with a localization-readiness pass on failures
-- Current topic: Localized failure pipeline — domain returns `ValidationCode`, presentation maps it to en/ar text
-- Last thing I did: gave `ValidationFailure` a required `ValidationCode`, added `FailureLocalizer` + failure keys in both ARBs, localized the `MaterialApp` title, and covered it with tests (23/23 green, `flutter analyze` clean)
+- Phase: 2 — Transactions Cubit, delete-failure state decided
+- Current topic: Keep the transaction list visible when a delete fails
+- Last thing I did: split fetch into `_fetch()`, made delete reload without a Loading flash, added `TransactionsActionFailed extends TransactionsLoaded` so the list survives a failed delete, updated tests/docs (24/24 green, `flutter analyze` clean)
 
 ## What I Built So Far
 
@@ -29,6 +29,7 @@
 - [x] Localization readiness — `FailureLocalizer` extension maps failures to localized en/ar text (`lib/core/localization/failure_localizer.dart`)
 - [x] Localization readiness — failure keys added to both ARBs; `MaterialApp` title localized via `onGenerateTitle`
 - [x] Localization readiness — tests for every validation code + every failure type in both locales
+- [x] Phase 2 — delete keeps the list visible: success reloads without Loading; failure emits `TransactionsActionFailed` (subclass of `TransactionsLoaded`)
 - [ ] GitHub Actions CI workflow (deferred from Phase 0)
 
 ## Current File I'm Working On

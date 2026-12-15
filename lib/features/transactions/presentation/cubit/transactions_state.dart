@@ -36,6 +36,19 @@ class TransactionsLoaded extends TransactionsState {
   List<Object?> get props => [transactions];
 }
 
+/// A delete failed; the previous list is kept so the screen stays populated.
+///
+/// Because this is a [TransactionsLoaded], consumers that need to report the
+/// failure must match this case before [TransactionsLoaded].
+class TransactionsActionFailed extends TransactionsLoaded {
+  final Failure failure;
+
+  const TransactionsActionFailed(super.transactions, this.failure);
+
+  @override
+  List<Object?> get props => [...super.props, failure];
+}
+
 /// Operation failed; holds [Failure] so the UI can localize it.
 class TransactionsError extends TransactionsState {
   final Failure failure;
