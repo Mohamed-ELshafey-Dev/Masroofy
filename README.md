@@ -3,6 +3,8 @@
 > **Your personal finance tracker, powered by AI.**  
 > Bilingual (Arabic + English) • Chat-style input • 100% offline
 
+[![CI](https://github.com/MedoAlshafei/Masroofy/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/MedoAlshafei/Masroofy/actions/workflows/ci.yml)
+
 Masroofy is a mobile personal finance tracker designed for young Arabs. Type, speak, or photograph a receipt — AI fills in the rest. No accounts, no cloud, no subscriptions. Your money data stays on your device.
 
 ---
