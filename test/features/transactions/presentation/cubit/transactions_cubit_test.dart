@@ -80,7 +80,53 @@ void main() {
     );
 
     blocTest<TransactionsCubit, TransactionsState>(
-      'delete emits ActionFailed preserving the list on failure',
+      'delete success reloads a non-empty list without Loading',
+      build: () {
+        repository.getAllResult = Success([_entity(), _entity(id: 2)]);
+        return buildCubit();
+      },
+      act: (cubit) async {
+        await cubit.load();
+        repository.getAllResult = Success([_entity(id: 2)]);
+        await cubit.delete(1);
+      },
+      skip: 2,
+      expect: () => [
+        isA<TransactionsLoaded>()
+            .having((s) => s.transactions, 'transactions', hasLength(1)),
+      ],
+    );
+
+    late List<TransactionEntity> loadedTransactions;
+
+    blocTest<TransactionsCubit, TransactionsState>(
+      'delete emits ActionFailed preserving the same list on failure',
+      build: () {
+        repository.getAllResult = Success([_entity(), _entity(id: 2)]);
+        return buildCubit();
+      },
+      act: (cubit) async {
+        await cubit.load();
+        loadedTransactions = (cubit.state as TransactionsLoaded).transactions;
+        repository.deleteResult =
+            const Failed(DatabaseFailure('delete failed'));
+        await cubit.delete(1);
+      },
+      skip: 2,
+      expect: () => [
+        isA<TransactionsActionFailed>()
+            .having((s) => s.transactions, 'transactions',
+                same(loadedTransactions))
+            .having((s) => s.failure, 'failure', isA<DatabaseFailure>()),
+      ],
+      verify: (_) {
+        expect(repository.deleteCallCount, 1);
+        expect(repository.getAllCallCount, 1);
+      },
+    );
+
+    blocTest<TransactionsCubit, TransactionsState>(
+      'delete failure twice emits ActionFailed twice for distinct failures',
       build: () {
         repository.getAllResult = Success([_entity(), _entity(id: 2)]);
         return buildCubit();
@@ -90,15 +136,21 @@ void main() {
         repository.deleteResult =
             const Failed(DatabaseFailure('delete failed'));
         await cubit.delete(1);
+        // A new Failure per call, as TransactionRepositoryImpl produces.
+        repository.deleteResult = Failed(
+          DatabaseFailure('delete failed', stackTrace: StackTrace.current),
+        );
+        await cubit.delete(2);
       },
       skip: 2,
       expect: () => [
         isA<TransactionsActionFailed>()
-            .having((s) => s.transactions, 'transactions', hasLength(2))
-            .having((s) => s.failure, 'failure', isA<DatabaseFailure>()),
+            .having((s) => s.transactions, 'transactions', hasLength(2)),
+        isA<TransactionsActionFailed>()
+            .having((s) => s.transactions, 'transactions', hasLength(2)),
       ],
       verify: (_) {
-        expect(repository.deleteCallCount, 1);
+        expect(repository.deleteCallCount, 2);
         expect(repository.getAllCallCount, 1);
       },
     );
