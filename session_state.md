@@ -44,6 +44,8 @@ None — `ValidationFailure` now carries a code; the presentation layer localize
 
 Phase 2 milestone: sealed TransactionsState with explicit Empty variant, thin TransactionsCubit that maps Result to state, comprehensive bloc_test coverage. Cubits are factories (not singletons). Failure object stored in Error state (not a formatted string) for localization in Phase 5.
 
+Standing instruction: never push to git — commit locally only; the owner pushes when ready.
+
 ## What I'm Trying to Do Right Now
 
 Localization-readiness pass is complete: 23/23 tests green, `flutter analyze` clean. Next up is Phase 2 presentation UI (Transactions screen / Dashboard widgets) or Phase 3. Known blockers carried forward: AppDatabase cannot be opened against an in-memory database (Phase 6 tests), category is still free text (Phase 3), and Android permissions for Gemini/ML Kit are missing (Phase 4).

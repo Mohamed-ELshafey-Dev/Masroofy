@@ -47,7 +47,8 @@ flutter run
 4. **Atomic commits** — one logical change per commit. If a diff does not match
    its message, split it. Conventional Commit prefixes: `feat:`, `fix:`,
    `refactor:`, `chore:`, `docs:`, `test:`.
-5. **Push only after the commit is verified and lands** (`git log --oneline -3`).
+5. **Never push.** Do not run `git push` or anything else that publishes to a
+   remote. Verify, commit locally, then stop — the owner pushes when ready.
 6. **Uncommitted code does not exist.** Progress claims are verified against the
    committed repo, not against `session_state.md` or local-only folders.
 7. **Don't make product/architecture decisions silently.** Items under
@@ -211,5 +212,5 @@ test/
 ```
 
 `session_state.md` (repo root) tracks where the work currently stands — update it
-last, after the code commits are pushed. It is a secondary signal; the committed
-code is the ground truth.
+last, after the code is committed. It is a secondary signal; the committed code
+is the ground truth.
