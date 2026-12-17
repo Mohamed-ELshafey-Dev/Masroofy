@@ -40,7 +40,12 @@ class TransactionRepositoryImpl implements TransactionRepository {
   @override
   Future<Result<List<TransactionEntity>>> getAllTransactions() async {
     try {
-      final List<Transaction> rows = await _db.select(_db.transactions).get();
+      final List<Transaction> rows = await (_db.select(
+        _db.transactions,
+      )..orderBy([
+        (t) => OrderingTerm.desc(t.date),
+        (t) => OrderingTerm.desc(t.id),
+      ])).get();
       final entities = <TransactionEntity>[];
       for (final row in rows) {
         final entity = _mapRow(row);

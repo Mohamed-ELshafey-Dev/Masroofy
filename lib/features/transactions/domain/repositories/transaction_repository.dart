@@ -3,7 +3,7 @@ import '../entities/transaction_entity.dart';
 
 /// Domain/data contract; every method returns [Result] instead of throwing.
 abstract class TransactionRepository {
-  /// Returns transactions in the order the database yields them.
+  /// Returns transactions newest first: date descending, then id descending.
   Future<Result<List<TransactionEntity>>> getAllTransactions();
 
   /// Persists [transaction] and returns the new row id.

@@ -59,6 +59,39 @@ void main() {
       }
     });
 
+    test('orders transactions by date desc then id desc', () async {
+      final oldestId = await _save(
+        repository,
+        _entity(id: null, date: DateTime(2026, 1, 1)),
+      );
+      final sameDateFirstId = await _save(
+        repository,
+        _entity(id: null, date: DateTime(2026, 3, 1)),
+      );
+      final sameDateSecondId = await _save(
+        repository,
+        _entity(id: null, date: DateTime(2026, 3, 1)),
+      );
+      final newestId = await _save(
+        repository,
+        _entity(id: null, date: DateTime(2026, 5, 1)),
+      );
+
+      final result = await repository.getAllTransactions();
+
+      switch (result) {
+        case Success(:final data):
+          expect(data.map((t) => t.id), [
+            newestId,
+            sameDateSecondId,
+            sameDateFirstId,
+            oldestId,
+          ]);
+        case Failed(:final failure):
+          fail('unexpected failure: ${failure.message}');
+      }
+    });
+
     test('reads an empty list when nothing is stored', () async {
       final result = await repository.getAllTransactions();
 
@@ -168,6 +201,17 @@ void main() {
       }
     });
   });
+}
+
+Future<int> _save(
+  TransactionRepositoryImpl repository,
+  TransactionEntity entity,
+) async {
+  final result = await repository.saveTransaction(entity);
+  return switch (result) {
+    Success(:final data) => data,
+    Failed(:final failure) => fail('unexpected failure: ${failure.message}'),
+  };
 }
 
 TransactionEntity _entity({
