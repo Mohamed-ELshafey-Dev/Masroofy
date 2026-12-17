@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:developer' as developer;
 
 import 'package:drift/drift.dart';
@@ -40,12 +41,12 @@ class TransactionRepositoryImpl implements TransactionRepository {
   @override
   Future<Result<List<TransactionEntity>>> getAllTransactions() async {
     try {
-      final List<Transaction> rows = await (_db.select(
-        _db.transactions,
-      )..orderBy([
-        (t) => OrderingTerm.desc(t.date),
-        (t) => OrderingTerm.desc(t.id),
-      ])).get();
+      final List<Transaction> rows =
+          await (_db.select(_db.transactions)..orderBy([
+                (t) => OrderingTerm.desc(t.date),
+                (t) => OrderingTerm.desc(t.id),
+              ]))
+              .get();
       final entities = <TransactionEntity>[];
       for (final row in rows) {
         final entity = _mapRow(row);
@@ -54,13 +55,44 @@ class TransactionRepositoryImpl implements TransactionRepository {
       return Success(entities);
     } catch (e, s) {
       return Failed(
-        DatabaseFailure(
-          'Failed to load transactions',
-          stackTrace: s,
-          cause: e,
-        ),
+        DatabaseFailure('Failed to load transactions', stackTrace: s, cause: e),
       );
     }
+  }
+
+  @override
+  Stream<Result<List<TransactionEntity>>> watchTransactions() {
+    final query = _db.select(_db.transactions)
+      ..orderBy([
+        (t) => OrderingTerm.desc(t.date),
+        (t) => OrderingTerm.desc(t.id),
+      ]);
+    return query.watch().transform(
+      StreamTransformer<
+        List<Transaction>,
+        Result<List<TransactionEntity>>
+      >.fromHandlers(
+        handleData: (rows, sink) {
+          final entities = <TransactionEntity>[];
+          for (final row in rows) {
+            final entity = _mapRow(row);
+            if (entity != null) entities.add(entity);
+          }
+          sink.add(Success(entities));
+        },
+        handleError: (error, stackTrace, sink) {
+          sink.add(
+            Failed(
+              DatabaseFailure(
+                'Failed to watch transactions',
+                stackTrace: stackTrace,
+                cause: error,
+              ),
+            ),
+          );
+        },
+      ),
+    );
   }
 
   @override
@@ -82,11 +114,7 @@ class TransactionRepositoryImpl implements TransactionRepository {
       return Success(id);
     } catch (e, s) {
       return Failed(
-        DatabaseFailure(
-          'Failed to save transaction',
-          stackTrace: s,
-          cause: e,
-        ),
+        DatabaseFailure('Failed to save transaction', stackTrace: s, cause: e),
       );
     }
   }

@@ -41,7 +41,7 @@ void main() {
           fail('unexpected failure: ${failure.message}');
       }
 
-      final readResult = await repository.getAllTransactions();
+      final readResult = await repository.watchTransactions().first;
       switch (readResult) {
         case Success(:final data):
           expect(data, hasLength(1));
@@ -77,7 +77,7 @@ void main() {
         _entity(id: null, date: DateTime(2026, 5, 1)),
       );
 
-      final result = await repository.getAllTransactions();
+      final result = await repository.watchTransactions().first;
 
       switch (result) {
         case Success(:final data):
@@ -93,7 +93,7 @@ void main() {
     });
 
     test('reads an empty list when nothing is stored', () async {
-      final result = await repository.getAllTransactions();
+      final result = await repository.watchTransactions().first;
 
       switch (result) {
         case Success(:final data):
@@ -103,11 +103,62 @@ void main() {
       }
     });
 
+    test('watch emits updated lists on insert and delete', () async {
+      final events = <List<TransactionEntity>>[];
+      final failures = <Failure>[];
+      final subscription = repository.watchTransactions().listen((result) {
+        switch (result) {
+          case Success(:final data):
+            events.add(data);
+          case Failed(:final failure):
+            failures.add(failure);
+        }
+      });
+      addTearDown(subscription.cancel);
+
+      await _waitUntil(() => events.isNotEmpty);
+      expect(events.last, isEmpty);
+
+      final firstId = await _save(
+        repository,
+        _entity(id: null, date: DateTime(2026, 1, 1)),
+      );
+      await _waitUntil(() => events.length >= 2);
+      expect(events.last.map((t) => t.id), [firstId]);
+
+      final secondId = await _save(
+        repository,
+        _entity(id: null, date: DateTime(2026, 3, 1)),
+      );
+      await _waitUntil(() => events.length >= 3);
+      expect(events.last.map((t) => t.id), [secondId, firstId]);
+
+      await db
+          .into(db.transactions)
+          .insert(
+            TransactionsCompanion.insert(
+              amountMinor: 999,
+              currencyCode: 'EGP',
+              category: 'Food',
+              type: 'not-a-type',
+              date: DateTime(2026, 4, 1),
+            ),
+          );
+      await _waitUntil(() => events.length >= 4);
+      expect(events.last.map((t) => t.id), [secondId, firstId]);
+
+      await repository.deleteTransaction(secondId);
+      await _waitUntil(() => events.length >= 5);
+      expect(events.last.map((t) => t.id), [firstId]);
+
+      expect(failures, isEmpty);
+    });
+
     test('deletes a transaction by id', () async {
       await repository.saveTransaction(_entity(id: null));
       await repository.saveTransaction(_entity(id: null, amountMinor: 2000));
 
-      final before = await repository.getAllTransactions();
+      final before = await repository.watchTransactions().first;
       final ids = switch (before) {
         Success(:final data) => data.map((t) => t.id).whereType<int>().toList(),
         Failed(:final failure) => fail('unexpected failure: ${failure.message}'),
@@ -117,7 +168,7 @@ void main() {
       final deleteResult = await repository.deleteTransaction(ids.first);
       expect(deleteResult, isA<Success<void>>());
 
-      final after = await repository.getAllTransactions();
+      final after = await repository.watchTransactions().first;
       switch (after) {
         case Success(:final data):
           expect(data.map((t) => t.id), [ids.last]);
@@ -145,7 +196,7 @@ void main() {
             ),
           );
 
-      final result = await repository.getAllTransactions();
+      final result = await repository.watchTransactions().first;
 
       switch (result) {
         case Success(:final data):
@@ -178,7 +229,7 @@ void main() {
       final deleteResult = await repository.deleteTransaction(validId);
       expect(deleteResult, isA<Success<void>>());
 
-      final after = await repository.getAllTransactions();
+      final after = await repository.watchTransactions().first;
       switch (after) {
         case Success(:final data):
           expect(data, isEmpty);
@@ -190,7 +241,7 @@ void main() {
     test('wraps database errors in DatabaseFailure with the cause', () async {
       await db.customStatement('DROP TABLE transactions');
 
-      final result = await repository.getAllTransactions();
+      final result = await repository.watchTransactions().first;
 
       switch (result) {
         case Failed(:final failure):
@@ -234,4 +285,14 @@ TransactionEntity _entity({
     date: date ?? DateTime(2026, 8, 25),
     rawAiInput: rawAiInput,
   );
+}
+
+Future<void> _waitUntil(bool Function() condition) async {
+  final deadline = DateTime.now().add(const Duration(seconds: 3));
+  while (!condition()) {
+    if (DateTime.now().isAfter(deadline)) {
+      fail('timed out waiting for stream event');
+    }
+    await Future<void>.delayed(const Duration(milliseconds: 5));
+  }
 }
