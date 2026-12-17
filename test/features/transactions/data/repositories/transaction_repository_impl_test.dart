@@ -93,7 +93,68 @@ void main() {
       }
     });
 
-    test('wraps database errors in DatabaseFailure', () async {
+    test('skips a corrupt row instead of failing the whole list', () async {
+      final validId = switch (await repository.saveTransaction(
+        _entity(id: null),
+      )) {
+        Success(:final data) => data,
+        Failed(:final failure) => fail('unexpected failure: ${failure.message}'),
+      };
+      await db
+          .into(db.transactions)
+          .insert(
+            TransactionsCompanion.insert(
+              amountMinor: 999,
+              currencyCode: 'EGP',
+              category: 'Food',
+              type: 'not-a-type',
+              date: DateTime(2026, 8, 26),
+            ),
+          );
+
+      final result = await repository.getAllTransactions();
+
+      switch (result) {
+        case Success(:final data):
+          expect(data, hasLength(1));
+          expect(data.single.id, validId);
+        case Failed(:final failure):
+          fail('corrupt row should be skipped, got: ${failure.message}');
+      }
+    });
+
+    test('deletes a valid row even when a corrupt row exists', () async {
+      final validId = switch (await repository.saveTransaction(
+        _entity(id: null),
+      )) {
+        Success(:final data) => data,
+        Failed(:final failure) => fail('unexpected failure: ${failure.message}'),
+      };
+      await db
+          .into(db.transactions)
+          .insert(
+            TransactionsCompanion.insert(
+              amountMinor: 999,
+              currencyCode: 'EGP',
+              category: 'Food',
+              type: 'not-a-type',
+              date: DateTime(2026, 8, 26),
+            ),
+          );
+
+      final deleteResult = await repository.deleteTransaction(validId);
+      expect(deleteResult, isA<Success<void>>());
+
+      final after = await repository.getAllTransactions();
+      switch (after) {
+        case Success(:final data):
+          expect(data, isEmpty);
+        case Failed(:final failure):
+          fail('unexpected failure: ${failure.message}');
+      }
+    });
+
+    test('wraps database errors in DatabaseFailure with the cause', () async {
       await db.customStatement('DROP TABLE transactions');
 
       final result = await repository.getAllTransactions();
@@ -101,6 +162,7 @@ void main() {
       switch (result) {
         case Failed(:final failure):
           expect(failure, isA<DatabaseFailure>());
+          expect(failure, isA<DatabaseFailure>().having((f) => f.cause, 'cause', isNotNull));
         case Success():
           fail('expected a DatabaseFailure');
       }

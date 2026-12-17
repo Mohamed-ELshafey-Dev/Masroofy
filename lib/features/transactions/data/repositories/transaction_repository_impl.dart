@@ -1,3 +1,5 @@
+import 'dart:developer' as developer;
+
 import 'package:drift/drift.dart';
 import 'package:injectable/injectable.dart';
 import '../../../../core/database/app_database.dart';
@@ -13,41 +15,45 @@ class TransactionRepositoryImpl implements TransactionRepository {
 
   TransactionRepositoryImpl(this._db);
 
+  TransactionEntity? _mapRow(Transaction row) {
+    final type = TransactionType.tryFromString(row.type);
+    if (type == null) {
+      developer.log(
+        'Skipping corrupt transaction ${row.id}: unknown type "${row.type}"',
+        name: 'TransactionRepository',
+        level: 900,
+      );
+      return null;
+    }
+    return TransactionEntity(
+      id: row.id,
+      amountMinor: row.amountMinor,
+      currencyCode: row.currencyCode,
+      description: row.description,
+      category: row.category,
+      type: type,
+      date: row.date,
+      rawAiInput: row.rawAiInput,
+    );
+  }
+
   @override
   Future<Result<List<TransactionEntity>>> getAllTransactions() async {
     try {
       final List<Transaction> rows = await _db.select(_db.transactions).get();
-
       final entities = <TransactionEntity>[];
       for (final row in rows) {
-        final type = TransactionType.tryFromString(row.type);
-        if (type == null) {
-          // Bad row data is not an outage; report UnexpectedFailure, not DatabaseFailure.
-          return Failed(
-            UnexpectedFailure(
-              'Transaction ${row.id} has an unknown type "${row.type}"',
-              stackTrace: StackTrace.current,
-            ),
-          );
-        }
-        entities.add(
-          TransactionEntity(
-            id: row.id,
-            amountMinor: row.amountMinor,
-            currencyCode: row.currencyCode,
-            description: row.description,
-            category: row.category,
-            type: type,
-            date: row.date,
-            rawAiInput: row.rawAiInput,
-          ),
-        );
+        final entity = _mapRow(row);
+        if (entity != null) entities.add(entity);
       }
-
       return Success(entities);
     } catch (e, s) {
       return Failed(
-        DatabaseFailure('Failed to load transactions', stackTrace: s),
+        DatabaseFailure(
+          'Failed to load transactions',
+          stackTrace: s,
+          cause: e,
+        ),
       );
     }
   }
@@ -71,7 +77,11 @@ class TransactionRepositoryImpl implements TransactionRepository {
       return Success(id);
     } catch (e, s) {
       return Failed(
-        DatabaseFailure('Failed to save transaction', stackTrace: s),
+        DatabaseFailure(
+          'Failed to save transaction',
+          stackTrace: s,
+          cause: e,
+        ),
       );
     }
   }
@@ -83,7 +93,11 @@ class TransactionRepositoryImpl implements TransactionRepository {
       return const Success(null);
     } catch (e, s) {
       return Failed(
-        DatabaseFailure('Failed to delete transaction $id', stackTrace: s),
+        DatabaseFailure(
+          'Failed to delete transaction $id',
+          stackTrace: s,
+          cause: e,
+        ),
       );
     }
   }

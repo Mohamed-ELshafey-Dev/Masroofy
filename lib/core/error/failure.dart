@@ -16,12 +16,19 @@ sealed class Failure {
   final String message;
   final StackTrace? stackTrace;
 
-  const Failure(this.message, {this.stackTrace});
+  /// The original error object caught at a lower layer, when there was one.
+  final Object? cause;
+
+  const Failure(this.message, {this.stackTrace, this.cause});
 }
 
 /// Database operation failed.
 class DatabaseFailure extends Failure {
-  const DatabaseFailure(super.message, {super.stackTrace});
+  const DatabaseFailure(
+    super.message, {
+    super.stackTrace,
+    super.cause,
+  });
 }
 
 /// User input validation failed; [code] is localized, [message] is for logs.
@@ -32,10 +39,15 @@ class ValidationFailure extends Failure {
     super.message, {
     required this.code,
     super.stackTrace,
+    super.cause,
   });
 }
 
 /// Unexpected/unrecoverable error — catch-all for truly unknown issues.
 class UnexpectedFailure extends Failure {
-  const UnexpectedFailure(super.message, {super.stackTrace});
+  const UnexpectedFailure(
+    super.message, {
+    super.stackTrace,
+    super.cause,
+  });
 }
