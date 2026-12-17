@@ -39,28 +39,6 @@ class TransactionRepositoryImpl implements TransactionRepository {
   }
 
   @override
-  Future<Result<List<TransactionEntity>>> getAllTransactions() async {
-    try {
-      final List<Transaction> rows =
-          await (_db.select(_db.transactions)..orderBy([
-                (t) => OrderingTerm.desc(t.date),
-                (t) => OrderingTerm.desc(t.id),
-              ]))
-              .get();
-      final entities = <TransactionEntity>[];
-      for (final row in rows) {
-        final entity = _mapRow(row);
-        if (entity != null) entities.add(entity);
-      }
-      return Success(entities);
-    } catch (e, s) {
-      return Failed(
-        DatabaseFailure('Failed to load transactions', stackTrace: s, cause: e),
-      );
-    }
-  }
-
-  @override
   Stream<Result<List<TransactionEntity>>> watchTransactions() {
     final query = _db.select(_db.transactions)
       ..orderBy([

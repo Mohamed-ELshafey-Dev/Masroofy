@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:masroofy/core/error/failure.dart';
@@ -5,136 +7,216 @@ import 'package:masroofy/core/error/result.dart';
 import 'package:masroofy/core/utils/transaction_type.dart';
 import 'package:masroofy/features/transactions/domain/entities/transaction_entity.dart';
 import 'package:masroofy/features/transactions/domain/usecases/delete_transaction_usecase.dart';
-import 'package:masroofy/features/transactions/domain/usecases/get_transactions_usecase.dart';
+import 'package:masroofy/features/transactions/domain/usecases/watch_transactions_usecase.dart';
 import 'package:masroofy/features/transactions/presentation/cubit/transactions_cubit.dart';
 import 'package:masroofy/features/transactions/presentation/cubit/transactions_state.dart';
 
 import '../../../../helpers/fake_transaction_repository.dart';
 
+Future<void> _flush() => Future<void>.delayed(const Duration(milliseconds: 10));
+
 void main() {
   late FakeTransactionRepository repository;
-  late GetTransactionsUseCase getTransactions;
+  late WatchTransactionsUseCase watchTransactions;
   late DeleteTransactionUseCase deleteTransaction;
 
   setUp(() {
     repository = FakeTransactionRepository();
-    getTransactions = GetTransactionsUseCase(repository);
+    addTearDown(repository.dispose);
+    watchTransactions = WatchTransactionsUseCase(repository);
     deleteTransaction = DeleteTransactionUseCase(repository);
   });
 
   TransactionsCubit buildCubit() =>
-      TransactionsCubit(getTransactions, deleteTransaction);
+      TransactionsCubit(watchTransactions, deleteTransaction);
 
   group('TransactionsCubit', () {
     blocTest<TransactionsCubit, TransactionsState>(
-      'load emits [Loading, Loaded] when repository returns data',
-      build: () {
-        repository.getAllResult = Success([_entity()]);
-        return buildCubit();
+      'load emits [Loading, Loaded] when the stream emits data',
+      build: () => buildCubit(),
+      act: (cubit) async {
+        await cubit.load();
+        repository.emit(Success([_entity()]));
+        await _flush();
       },
-      act: (cubit) => cubit.load(),
       expect: () => [
         const TransactionsLoading(),
         isA<TransactionsLoaded>()
             .having((s) => s.transactions, 'transactions', hasLength(1)),
       ],
-    );
-
-    blocTest<TransactionsCubit, TransactionsState>(
-      'load emits [Loading, Empty] when repository returns []',
-      build: () => buildCubit(),
-      act: (cubit) => cubit.load(),
-      expect: () => [
-        const TransactionsLoading(),
-        const TransactionsEmpty(),
-      ],
-    );
-
-    blocTest<TransactionsCubit, TransactionsState>(
-      'load emits [Loading, Error] when repository fails',
-      build: () {
-        repository.getAllResult =
-            const Failed(DatabaseFailure('db is down'));
-        return buildCubit();
+      verify: (_) {
+        expect(repository.watchCallCount, 1);
       },
-      act: (cubit) => cubit.load(),
+    );
+
+    blocTest<TransactionsCubit, TransactionsState>(
+      'load emits [Loading, Empty] when the stream emits []',
+      build: () => buildCubit(),
+      act: (cubit) async {
+        await cubit.load();
+        repository.emit(const Success(<TransactionEntity>[]));
+        await _flush();
+      },
+      expect: () => [const TransactionsLoading(), const TransactionsEmpty()],
+    );
+
+    blocTest<TransactionsCubit, TransactionsState>(
+      'load emits [Loading, Error] when the stream emits a failure',
+      build: () => buildCubit(),
+      act: (cubit) async {
+        await cubit.load();
+        repository.emit(const Failed(DatabaseFailure('db is down')));
+        await _flush();
+      },
       expect: () => [
         const TransactionsLoading(),
-        isA<TransactionsError>()
-            .having((s) => s.failure, 'failure', isA<DatabaseFailure>()),
+        isA<TransactionsError>().having(
+          (s) => s.failure,
+          'failure',
+          isA<DatabaseFailure>(),
+        ),
       ],
     );
 
     blocTest<TransactionsCubit, TransactionsState>(
-      'delete reloads on success without Loading',
+      'load cancels the previous subscription and resubscribes',
       build: () => buildCubit(),
-      act: (cubit) => cubit.delete(1),
+      act: (cubit) async {
+        await cubit.load();
+        repository.emit(Success([_entity()]));
+        await _flush();
+        expect(repository.activeWatchCount, 1);
+        await cubit.load();
+        expect(repository.watchCancelCount, 1);
+        expect(repository.activeWatchCount, 1);
+        repository.emit(Success([_entity(id: 2)]));
+        await _flush();
+      },
       expect: () => [
-        const TransactionsEmpty(),
+        const TransactionsLoading(),
+        isA<TransactionsLoaded>().having(
+          (s) => s.transactions.single.id,
+          'id',
+          1,
+        ),
+        const TransactionsLoading(),
+        isA<TransactionsLoaded>().having(
+          (s) => s.transactions.single.id,
+          'id',
+          2,
+        ),
+      ],
+      verify: (_) {
+        expect(repository.watchCallCount, 2);
+      },
+    );
+
+    test('close cancels the watch subscription', () async {
+      final cubit = buildCubit();
+      await cubit.load();
+      expect(repository.activeWatchCount, 1);
+
+      await cubit.close();
+
+      expect(repository.activeWatchCount, 0);
+      expect(repository.watchCancelCount, 1);
+    });
+
+    blocTest<TransactionsCubit, TransactionsState>(
+      'delete success does not reload manually; stream drives the update',
+      build: () => buildCubit(),
+      act: (cubit) async {
+        await cubit.load();
+        repository.emit(Success([_entity(), _entity(id: 2)]));
+        await _flush();
+        await cubit.delete(1);
+        repository.emit(Success([_entity(id: 2)]));
+        await _flush();
+      },
+      expect: () => [
+        const TransactionsLoading(),
+        isA<TransactionsLoaded>().having(
+          (s) => s.transactions.length,
+          'length',
+          2,
+        ),
+        isA<TransactionsLoaded>()
+            .having((s) => s.transactions.length, 'length', 1)
+            .having((s) => s.transactions.single.id, 'id', 2),
       ],
       verify: (_) {
         expect(repository.deleteCallCount, 1);
         expect(repository.deletedId, 1);
-        expect(repository.getAllCallCount, 1);
+        expect(repository.watchCallCount, 1);
       },
     );
 
     blocTest<TransactionsCubit, TransactionsState>(
-      'delete success reloads a non-empty list without Loading',
-      build: () {
-        repository.getAllResult = Success([_entity(), _entity(id: 2)]);
-        return buildCubit();
-      },
+      'delete success alone emits no state until the stream updates',
+      build: () => buildCubit(),
       act: (cubit) async {
         await cubit.load();
-        repository.getAllResult = Success([_entity(id: 2)]);
+        repository.emit(Success([_entity(), _entity(id: 2)]));
+        await _flush();
         await cubit.delete(1);
+        await _flush();
       },
-      skip: 2,
       expect: () => [
-        isA<TransactionsLoaded>()
-            .having((s) => s.transactions, 'transactions', hasLength(1)),
+        const TransactionsLoading(),
+        isA<TransactionsLoaded>(),
       ],
+      verify: (_) {
+        expect(repository.deleteCallCount, 1);
+        expect(repository.watchCallCount, 1);
+      },
     );
 
     late List<TransactionEntity> loadedTransactions;
 
     blocTest<TransactionsCubit, TransactionsState>(
-      'delete emits ActionFailed preserving the same list on failure',
-      build: () {
-        repository.getAllResult = Success([_entity(), _entity(id: 2)]);
-        return buildCubit();
-      },
+      'delete failure emits ActionFailed preserving the same list',
+      build: () => buildCubit(),
       act: (cubit) async {
         await cubit.load();
+        repository.emit(Success([_entity(), _entity(id: 2)]));
+        await _flush();
         loadedTransactions = (cubit.state as TransactionsLoaded).transactions;
-        repository.deleteResult =
-            const Failed(DatabaseFailure('delete failed'));
+        repository.deleteResult = const Failed(
+          DatabaseFailure('delete failed'),
+        );
         await cubit.delete(1);
       },
-      skip: 2,
       expect: () => [
+        const TransactionsLoading(),
+        isA<TransactionsLoaded>(),
         isA<TransactionsActionFailed>()
-            .having((s) => s.transactions, 'transactions',
-                same(loadedTransactions))
-            .having((s) => s.failure, 'failure', isA<DatabaseFailure>()),
+            .having(
+              (s) => s.transactions,
+              'transactions',
+              same(loadedTransactions),
+            )
+            .having(
+              (s) => s.failure,
+              'failure',
+              isA<DatabaseFailure>(),
+            ),
       ],
       verify: (_) {
         expect(repository.deleteCallCount, 1);
-        expect(repository.getAllCallCount, 1);
+        expect(repository.watchCallCount, 1);
       },
     );
 
     blocTest<TransactionsCubit, TransactionsState>(
       'delete failure twice emits ActionFailed twice for distinct failures',
-      build: () {
-        repository.getAllResult = Success([_entity(), _entity(id: 2)]);
-        return buildCubit();
-      },
+      build: () => buildCubit(),
       act: (cubit) async {
         await cubit.load();
-        repository.deleteResult =
-            const Failed(DatabaseFailure('delete failed'));
+        repository.emit(Success([_entity(), _entity(id: 2)]));
+        await _flush();
+        repository.deleteResult = const Failed(
+          DatabaseFailure('delete failed'),
+        );
         await cubit.delete(1);
         // A new Failure per call, as TransactionRepositoryImpl produces.
         repository.deleteResult = Failed(
@@ -142,36 +224,105 @@ void main() {
         );
         await cubit.delete(2);
       },
-      skip: 2,
       expect: () => [
-        isA<TransactionsActionFailed>()
-            .having((s) => s.transactions, 'transactions', hasLength(2)),
-        isA<TransactionsActionFailed>()
-            .having((s) => s.transactions, 'transactions', hasLength(2)),
+        const TransactionsLoading(),
+        isA<TransactionsLoaded>(),
+        isA<TransactionsActionFailed>().having(
+          (s) => s.transactions,
+          'transactions',
+          hasLength(2),
+        ),
+        isA<TransactionsActionFailed>().having(
+          (s) => s.transactions,
+          'transactions',
+          hasLength(2),
+        ),
       ],
       verify: (_) {
         expect(repository.deleteCallCount, 2);
-        expect(repository.getAllCallCount, 1);
+        expect(repository.watchCallCount, 1);
       },
     );
 
     blocTest<TransactionsCubit, TransactionsState>(
-      'delete from non-loaded state emits ActionFailed with empty list',
+      'stream event after ActionFailed emits the updated loaded list',
+      build: () => buildCubit(),
+      act: (cubit) async {
+        await cubit.load();
+        repository.emit(Success([_entity(), _entity(id: 2)]));
+        await _flush();
+        repository.deleteResult = const Failed(
+          DatabaseFailure('delete failed'),
+        );
+        await cubit.delete(1);
+        repository.emit(Success([_entity(id: 2)]));
+        await _flush();
+      },
+      expect: () => [
+        const TransactionsLoading(),
+        isA<TransactionsLoaded>(),
+        isA<TransactionsActionFailed>(),
+        isA<TransactionsLoaded>().having(
+          (s) => s.transactions.single.id,
+          'id',
+          2,
+        ),
+      ],
+    );
+
+    blocTest<TransactionsCubit, TransactionsState>(
+      'delete failure from a non-loaded state emits TransactionsError, '
+      'never an empty ActionFailed loaded list',
       build: () {
-        repository.deleteResult =
-            const Failed(DatabaseFailure('delete failed'));
+        repository.deleteResult = const Failed(
+          DatabaseFailure('delete failed'),
+        );
         return buildCubit();
       },
       act: (cubit) => cubit.delete(1),
       expect: () => [
-        isA<TransactionsActionFailed>()
-            .having((s) => s.transactions, 'transactions', isEmpty)
-            .having((s) => s.failure, 'failure', isA<DatabaseFailure>()),
+        isA<TransactionsError>()
+            .having((s) => s.failure, 'failure', isA<DatabaseFailure>())
+            .having((s) => s, 'type', isNot(isA<TransactionsActionFailed>())),
       ],
       verify: (_) {
-        expect(repository.getAllCallCount, 0);
+        expect(repository.watchCallCount, 0);
       },
     );
+
+    blocTest<TransactionsCubit, TransactionsState>(
+      'delete failure from Empty emits TransactionsError',
+      build: () => buildCubit(),
+      act: (cubit) async {
+        await cubit.load();
+        repository.emit(const Success(<TransactionEntity>[]));
+        await _flush();
+        repository.deleteResult = const Failed(
+          DatabaseFailure('delete failed'),
+        );
+        await cubit.delete(1);
+      },
+      expect: () => [
+        const TransactionsLoading(),
+        const TransactionsEmpty(),
+        isA<TransactionsError>(),
+      ],
+    );
+
+    test('does not emit after close while delete is in flight', () async {
+      final cubit = buildCubit();
+      await cubit.load();
+      repository.pendingDelete = Completer<Result<void>>();
+
+      final deleteFuture = cubit.delete(1);
+      await cubit.close();
+      repository.pendingDelete!.complete(
+        const Failed(DatabaseFailure('late failure')),
+      );
+
+      await deleteFuture;
+      expect(repository.deleteCallCount, 1);
+    });
   });
 }
 

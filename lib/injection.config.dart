@@ -22,8 +22,6 @@ import 'features/transactions/domain/usecases/add_transaction_usecase.dart'
     as _i58;
 import 'features/transactions/domain/usecases/delete_transaction_usecase.dart'
     as _i721;
-import 'features/transactions/domain/usecases/get_transactions_usecase.dart'
-    as _i666;
 import 'features/transactions/domain/usecases/watch_transactions_usecase.dart'
     as _i474;
 import 'features/transactions/presentation/cubit/transactions_cubit.dart'
@@ -46,15 +44,12 @@ _i174.GetIt init(
   gh.factory<_i721.DeleteTransactionUseCase>(
     () => _i721.DeleteTransactionUseCase(gh<_i783.TransactionRepository>()),
   );
-  gh.factory<_i666.GetTransactionsUseCase>(
-    () => _i666.GetTransactionsUseCase(gh<_i783.TransactionRepository>()),
-  );
   gh.factory<_i474.WatchTransactionsUseCase>(
     () => _i474.WatchTransactionsUseCase(gh<_i783.TransactionRepository>()),
   );
   gh.factory<_i259.TransactionsCubit>(
     () => _i259.TransactionsCubit(
-      gh<_i666.GetTransactionsUseCase>(),
+      gh<_i474.WatchTransactionsUseCase>(),
       gh<_i721.DeleteTransactionUseCase>(),
     ),
   );
