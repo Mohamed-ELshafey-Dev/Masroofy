@@ -49,6 +49,34 @@ void main() {
       expect(repository.saveCallCount, 0);
     });
 
+    test('rejects a positive infinity amount', () async {
+      final result = await useCase(_entity(amount: double.infinity));
+
+      switch (result) {
+        case Failed(failure: ValidationFailure(:final code)):
+          expect(code, ValidationCode.amountNotPositive);
+        case Failed(:final failure):
+          fail('unexpected failure: ${failure.message}');
+        case Success():
+          fail('expected a ValidationFailure, got a Success');
+      }
+      expect(repository.saveCallCount, 0);
+    });
+
+    test('rejects a NaN amount', () async {
+      final result = await useCase(_entity(amount: double.nan));
+
+      switch (result) {
+        case Failed(failure: ValidationFailure(:final code)):
+          expect(code, ValidationCode.amountNotPositive);
+        case Failed(:final failure):
+          fail('unexpected failure: ${failure.message}');
+        case Success():
+          fail('expected a ValidationFailure, got a Success');
+      }
+      expect(repository.saveCallCount, 0);
+    });
+
     test('rejects a blank category', () async {
       final result = await useCase(_entity(category: '   '));
 
