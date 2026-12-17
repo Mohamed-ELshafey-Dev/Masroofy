@@ -1,13 +1,27 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:hydrated_bloc/hydrated_bloc.dart';
+import 'package:path_provider/path_provider.dart';
 import 'l10n/app_localizations.dart';
+import 'core/observers/app_bloc_observer.dart';
 import 'core/theme/app_theme.dart';
 import 'injection.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  final directory = await getApplicationDocumentsDirectory();
+  HydratedBloc.storage = await HydratedStorage.build(
+    storageDirectory: HydratedStorageDirectory(directory.path),
+  );
+  Bloc.observer = const AppBlocObserver();
   configureDependencies();
-  runApp(const MasroofyApp());
+  runApp(
+    MultiBlocProvider(
+      providers: const [],
+      child: const MasroofyApp(),
+    ),
+  );
 }
 
 class MasroofyApp extends StatelessWidget {
