@@ -23,6 +23,9 @@ class Transactions extends Table {
 class AppDatabase extends _$AppDatabase {
   AppDatabase() : super(_openConnection());
 
+  /// In-memory or custom-executor database for tests.
+  AppDatabase.forTesting(super.e);
+
   @override
   int get schemaVersion => 1;
 }

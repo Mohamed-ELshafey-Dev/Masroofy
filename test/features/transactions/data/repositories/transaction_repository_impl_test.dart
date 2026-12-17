@@ -1,0 +1,127 @@
+import 'package:drift/native.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:masroofy/core/database/app_database.dart';
+import 'package:masroofy/core/error/failure.dart';
+import 'package:masroofy/core/error/result.dart';
+import 'package:masroofy/core/utils/transaction_type.dart';
+import 'package:masroofy/features/transactions/data/repositories/transaction_repository_impl.dart';
+import 'package:masroofy/features/transactions/domain/entities/transaction_entity.dart';
+
+void main() {
+  late AppDatabase db;
+  late TransactionRepositoryImpl repository;
+
+  setUp(() {
+    db = AppDatabase.forTesting(NativeDatabase.memory());
+    repository = TransactionRepositoryImpl(db);
+  });
+
+  tearDown(() async {
+    await db.close();
+  });
+
+  group('TransactionRepositoryImpl', () {
+    test('saves and reads back a transaction', () async {
+      final entity = _entity(
+        amount: 50.5,
+        description: 'Lunch',
+        category: 'Food',
+        type: TransactionType.expense,
+        rawAiInput: 'lunch 50.5',
+      );
+
+      final saveResult = await repository.saveTransaction(entity);
+
+      late int id;
+      switch (saveResult) {
+        case Success(:final data):
+          id = data;
+        case Failed(:final failure):
+          fail('unexpected failure: ${failure.message}');
+      }
+
+      final readResult = await repository.getAllTransactions();
+      switch (readResult) {
+        case Success(:final data):
+          expect(data, hasLength(1));
+          final stored = data.single;
+          expect(stored.id, id);
+          expect(stored.amount, 50.5);
+          expect(stored.description, 'Lunch');
+          expect(stored.category, 'Food');
+          expect(stored.type, TransactionType.expense);
+          expect(stored.date, entity.date);
+          expect(stored.rawAiInput, 'lunch 50.5');
+        case Failed(:final failure):
+          fail('unexpected failure: ${failure.message}');
+      }
+    });
+
+    test('reads an empty list when nothing is stored', () async {
+      final result = await repository.getAllTransactions();
+
+      switch (result) {
+        case Success(:final data):
+          expect(data, isEmpty);
+        case Failed(:final failure):
+          fail('unexpected failure: ${failure.message}');
+      }
+    });
+
+    test('deletes a transaction by id', () async {
+      await repository.saveTransaction(_entity(id: null));
+      await repository.saveTransaction(_entity(id: null, amount: 20));
+
+      final before = await repository.getAllTransactions();
+      final ids = switch (before) {
+        Success(:final data) => data.map((t) => t.id).whereType<int>().toList(),
+        Failed(:final failure) => fail('unexpected failure: ${failure.message}'),
+      };
+      expect(ids, hasLength(2));
+
+      final deleteResult = await repository.deleteTransaction(ids.first);
+      expect(deleteResult, isA<Success<void>>());
+
+      final after = await repository.getAllTransactions();
+      switch (after) {
+        case Success(:final data):
+          expect(data.map((t) => t.id), [ids.last]);
+        case Failed(:final failure):
+          fail('unexpected failure: ${failure.message}');
+      }
+    });
+
+    test('wraps database errors in DatabaseFailure', () async {
+      await db.customStatement('DROP TABLE transactions');
+
+      final result = await repository.getAllTransactions();
+
+      switch (result) {
+        case Failed(:final failure):
+          expect(failure, isA<DatabaseFailure>());
+        case Success():
+          fail('expected a DatabaseFailure');
+      }
+    });
+  });
+}
+
+TransactionEntity _entity({
+  int? id,
+  double amount = 50,
+  String? description,
+  String category = 'Food',
+  TransactionType type = TransactionType.expense,
+  DateTime? date,
+  String? rawAiInput,
+}) {
+  return TransactionEntity(
+    id: id,
+    amount: amount,
+    description: description,
+    category: category,
+    type: type,
+    date: date ?? DateTime(2026, 8, 25),
+    rawAiInput: rawAiInput,
+  );
+}
