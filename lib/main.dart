@@ -4,8 +4,11 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hydrated_bloc/hydrated_bloc.dart';
 import 'package:path_provider/path_provider.dart';
 import 'l10n/app_localizations.dart';
+import 'core/localization/locale_resolver.dart';
 import 'core/observers/app_bloc_observer.dart';
 import 'core/theme/app_theme.dart';
+import 'features/settings/presentation/cubit/settings_cubit.dart';
+import 'features/settings/presentation/cubit/settings_state.dart';
 import 'injection.dart';
 
 Future<void> main() async {
@@ -18,7 +21,7 @@ Future<void> main() async {
   configureDependencies();
   runApp(
     MultiBlocProvider(
-      providers: const [],
+      providers: [BlocProvider(create: (_) => getIt<SettingsCubit>())],
       child: const MasroofyApp(),
     ),
   );
@@ -29,22 +32,28 @@ class MasroofyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      debugShowCheckedModeBanner: false,
-      onGenerateTitle: (context) => AppLocalizations.of(context)!.appTitle,
-      theme: AppTheme.light,
-      darkTheme: AppTheme.dark,
-      themeMode: ThemeMode.system,
+    return BlocBuilder<SettingsCubit, SettingsState>(
+      builder: (context, settings) {
+        return MaterialApp(
+          debugShowCheckedModeBanner: false,
+          onGenerateTitle: (context) => AppLocalizations.of(context)!.appTitle,
+          theme: AppTheme.light,
+          darkTheme: AppTheme.dark,
+          themeMode: settings.themeMode,
+          locale: settings.locale,
+          localeResolutionCallback: resolveAppLocale,
 
-      localizationsDelegates: const [
-        AppLocalizations.delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-      ],
-      supportedLocales: const [Locale('en'), Locale('ar')],
+          localizationsDelegates: const [
+            AppLocalizations.delegate,
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          supportedLocales: const [Locale('en'), Locale('ar')],
 
-      home: const _PlaceholderHome(),
+          home: const _PlaceholderHome(),
+        );
+      },
     );
   }
 }

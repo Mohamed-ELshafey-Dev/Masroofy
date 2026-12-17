@@ -4,6 +4,10 @@ abstract final class AppConstants {
   static const String appNameAr = 'مصروفي';
   static const String appVersion = '1.0.0';
 
+  /// Supported app languages; Arabic is the RTL-first fallback.
+  static const List<String> supportedLanguageCodes = ['en', 'ar'];
+  static const String fallbackLanguageCode = 'ar';
+
   /// Default currency codes — ISO 4217
   static const String defaultCurrency = 'EGP';
   static const List<String> supportedCurrencies = [

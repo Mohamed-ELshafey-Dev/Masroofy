@@ -1,0 +1,77 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:hydrated_bloc/hydrated_bloc.dart';
+import 'package:masroofy/features/settings/presentation/cubit/settings_cubit.dart';
+import 'package:masroofy/main.dart';
+
+import 'helpers/fake_hydrated_storage.dart';
+
+void main() {
+  setUp(() {
+    HydratedBloc.storage = FakeHydratedStorage();
+  });
+
+  tearDown(() {
+    HydratedBloc.storage = null;
+  });
+
+  testWidgets('MasroofyApp follows SettingsCubit locale and theme at runtime', (
+    tester,
+  ) async {
+    final settings = SettingsCubit();
+    addTearDown(settings.close);
+
+    await tester.pumpWidget(
+      BlocProvider.value(value: settings, child: const MasroofyApp()),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('No transactions yet'), findsOneWidget);
+    expect(
+      tester.widget<MaterialApp>(find.byType(MaterialApp)).themeMode,
+      ThemeMode.system,
+    );
+    expect(tester.widget<MaterialApp>(find.byType(MaterialApp)).locale, isNull);
+
+    settings.setThemeMode(ThemeMode.dark);
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<MaterialApp>(find.byType(MaterialApp)).themeMode,
+      ThemeMode.dark,
+    );
+
+    settings.setLocale(const Locale('ar'));
+    await tester.pumpAndSettle();
+    expect(find.text('لا توجد معاملات بعد'), findsOneWidget);
+    expect(
+      Directionality.of(tester.element(find.text('لا توجد معاملات بعد'))),
+      TextDirection.rtl,
+    );
+    expect(
+      tester.widget<MaterialApp>(find.byType(MaterialApp)).theme?.brightness,
+      Brightness.light,
+    );
+  });
+
+  testWidgets('unsupported device locale falls back to Arabic (RTL)', (
+    tester,
+  ) async {
+    tester.platformDispatcher.localesTestValue = const [Locale('fr')];
+    addTearDown(tester.platformDispatcher.clearLocalesTestValue);
+
+    final settings = SettingsCubit();
+    addTearDown(settings.close);
+
+    await tester.pumpWidget(
+      BlocProvider.value(value: settings, child: const MasroofyApp()),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('لا توجد معاملات بعد'), findsOneWidget);
+    expect(
+      Directionality.of(tester.element(find.text('لا توجد معاملات بعد'))),
+      TextDirection.rtl,
+    );
+  });
+}
