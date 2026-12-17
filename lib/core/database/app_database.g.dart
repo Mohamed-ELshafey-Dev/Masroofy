@@ -22,13 +22,30 @@ class $TransactionsTable extends Transactions
       'PRIMARY KEY AUTOINCREMENT',
     ),
   );
-  static const VerificationMeta _amountMeta = const VerificationMeta('amount');
+  static const VerificationMeta _amountMinorMeta = const VerificationMeta(
+    'amountMinor',
+  );
   @override
-  late final GeneratedColumn<double> amount = GeneratedColumn<double>(
-    'amount',
+  late final GeneratedColumn<int> amountMinor = GeneratedColumn<int>(
+    'amount_minor',
     aliasedName,
     false,
-    type: DriftSqlType.double,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _currencyCodeMeta = const VerificationMeta(
+    'currencyCode',
+  );
+  @override
+  late final GeneratedColumn<String> currencyCode = GeneratedColumn<String>(
+    'currency_code',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(
+      minTextLength: 3,
+      maxTextLength: 3,
+    ),
+    type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
   static const VerificationMeta _descriptionMeta = const VerificationMeta(
@@ -88,7 +105,8 @@ class $TransactionsTable extends Transactions
   @override
   List<GeneratedColumn> get $columns => [
     id,
-    amount,
+    amountMinor,
+    currencyCode,
     description,
     category,
     type,
@@ -110,13 +128,27 @@ class $TransactionsTable extends Transactions
     if (data.containsKey('id')) {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
     }
-    if (data.containsKey('amount')) {
+    if (data.containsKey('amount_minor')) {
       context.handle(
-        _amountMeta,
-        amount.isAcceptableOrUnknown(data['amount']!, _amountMeta),
+        _amountMinorMeta,
+        amountMinor.isAcceptableOrUnknown(
+          data['amount_minor']!,
+          _amountMinorMeta,
+        ),
       );
     } else if (isInserting) {
-      context.missing(_amountMeta);
+      context.missing(_amountMinorMeta);
+    }
+    if (data.containsKey('currency_code')) {
+      context.handle(
+        _currencyCodeMeta,
+        currencyCode.isAcceptableOrUnknown(
+          data['currency_code']!,
+          _currencyCodeMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_currencyCodeMeta);
     }
     if (data.containsKey('description')) {
       context.handle(
@@ -173,9 +205,13 @@ class $TransactionsTable extends Transactions
         DriftSqlType.int,
         data['${effectivePrefix}id'],
       )!,
-      amount: attachedDatabase.typeMapping.read(
-        DriftSqlType.double,
-        data['${effectivePrefix}amount'],
+      amountMinor: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}amount_minor'],
+      )!,
+      currencyCode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}currency_code'],
       )!,
       description: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
@@ -208,7 +244,8 @@ class $TransactionsTable extends Transactions
 
 class Transaction extends DataClass implements Insertable<Transaction> {
   final int id;
-  final double amount;
+  final int amountMinor;
+  final String currencyCode;
   final String? description;
   final String category;
   final String type;
@@ -216,7 +253,8 @@ class Transaction extends DataClass implements Insertable<Transaction> {
   final String? rawAiInput;
   const Transaction({
     required this.id,
-    required this.amount,
+    required this.amountMinor,
+    required this.currencyCode,
     this.description,
     required this.category,
     required this.type,
@@ -227,7 +265,8 @@ class Transaction extends DataClass implements Insertable<Transaction> {
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     map['id'] = Variable<int>(id);
-    map['amount'] = Variable<double>(amount);
+    map['amount_minor'] = Variable<int>(amountMinor);
+    map['currency_code'] = Variable<String>(currencyCode);
     if (!nullToAbsent || description != null) {
       map['description'] = Variable<String>(description);
     }
@@ -243,7 +282,8 @@ class Transaction extends DataClass implements Insertable<Transaction> {
   TransactionsCompanion toCompanion(bool nullToAbsent) {
     return TransactionsCompanion(
       id: Value(id),
-      amount: Value(amount),
+      amountMinor: Value(amountMinor),
+      currencyCode: Value(currencyCode),
       description: description == null && nullToAbsent
           ? const Value.absent()
           : Value(description),
@@ -263,7 +303,8 @@ class Transaction extends DataClass implements Insertable<Transaction> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return Transaction(
       id: serializer.fromJson<int>(json['id']),
-      amount: serializer.fromJson<double>(json['amount']),
+      amountMinor: serializer.fromJson<int>(json['amountMinor']),
+      currencyCode: serializer.fromJson<String>(json['currencyCode']),
       description: serializer.fromJson<String?>(json['description']),
       category: serializer.fromJson<String>(json['category']),
       type: serializer.fromJson<String>(json['type']),
@@ -276,7 +317,8 @@ class Transaction extends DataClass implements Insertable<Transaction> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
       'id': serializer.toJson<int>(id),
-      'amount': serializer.toJson<double>(amount),
+      'amountMinor': serializer.toJson<int>(amountMinor),
+      'currencyCode': serializer.toJson<String>(currencyCode),
       'description': serializer.toJson<String?>(description),
       'category': serializer.toJson<String>(category),
       'type': serializer.toJson<String>(type),
@@ -287,7 +329,8 @@ class Transaction extends DataClass implements Insertable<Transaction> {
 
   Transaction copyWith({
     int? id,
-    double? amount,
+    int? amountMinor,
+    String? currencyCode,
     Value<String?> description = const Value.absent(),
     String? category,
     String? type,
@@ -295,7 +338,8 @@ class Transaction extends DataClass implements Insertable<Transaction> {
     Value<String?> rawAiInput = const Value.absent(),
   }) => Transaction(
     id: id ?? this.id,
-    amount: amount ?? this.amount,
+    amountMinor: amountMinor ?? this.amountMinor,
+    currencyCode: currencyCode ?? this.currencyCode,
     description: description.present ? description.value : this.description,
     category: category ?? this.category,
     type: type ?? this.type,
@@ -305,7 +349,12 @@ class Transaction extends DataClass implements Insertable<Transaction> {
   Transaction copyWithCompanion(TransactionsCompanion data) {
     return Transaction(
       id: data.id.present ? data.id.value : this.id,
-      amount: data.amount.present ? data.amount.value : this.amount,
+      amountMinor: data.amountMinor.present
+          ? data.amountMinor.value
+          : this.amountMinor,
+      currencyCode: data.currencyCode.present
+          ? data.currencyCode.value
+          : this.currencyCode,
       description: data.description.present
           ? data.description.value
           : this.description,
@@ -322,7 +371,8 @@ class Transaction extends DataClass implements Insertable<Transaction> {
   String toString() {
     return (StringBuffer('Transaction(')
           ..write('id: $id, ')
-          ..write('amount: $amount, ')
+          ..write('amountMinor: $amountMinor, ')
+          ..write('currencyCode: $currencyCode, ')
           ..write('description: $description, ')
           ..write('category: $category, ')
           ..write('type: $type, ')
@@ -333,14 +383,23 @@ class Transaction extends DataClass implements Insertable<Transaction> {
   }
 
   @override
-  int get hashCode =>
-      Object.hash(id, amount, description, category, type, date, rawAiInput);
+  int get hashCode => Object.hash(
+    id,
+    amountMinor,
+    currencyCode,
+    description,
+    category,
+    type,
+    date,
+    rawAiInput,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is Transaction &&
           other.id == this.id &&
-          other.amount == this.amount &&
+          other.amountMinor == this.amountMinor &&
+          other.currencyCode == this.currencyCode &&
           other.description == this.description &&
           other.category == this.category &&
           other.type == this.type &&
@@ -350,7 +409,8 @@ class Transaction extends DataClass implements Insertable<Transaction> {
 
 class TransactionsCompanion extends UpdateCompanion<Transaction> {
   final Value<int> id;
-  final Value<double> amount;
+  final Value<int> amountMinor;
+  final Value<String> currencyCode;
   final Value<String?> description;
   final Value<String> category;
   final Value<String> type;
@@ -358,7 +418,8 @@ class TransactionsCompanion extends UpdateCompanion<Transaction> {
   final Value<String?> rawAiInput;
   const TransactionsCompanion({
     this.id = const Value.absent(),
-    this.amount = const Value.absent(),
+    this.amountMinor = const Value.absent(),
+    this.currencyCode = const Value.absent(),
     this.description = const Value.absent(),
     this.category = const Value.absent(),
     this.type = const Value.absent(),
@@ -367,19 +428,22 @@ class TransactionsCompanion extends UpdateCompanion<Transaction> {
   });
   TransactionsCompanion.insert({
     this.id = const Value.absent(),
-    required double amount,
+    required int amountMinor,
+    required String currencyCode,
     this.description = const Value.absent(),
     required String category,
     required String type,
     required DateTime date,
     this.rawAiInput = const Value.absent(),
-  }) : amount = Value(amount),
+  }) : amountMinor = Value(amountMinor),
+       currencyCode = Value(currencyCode),
        category = Value(category),
        type = Value(type),
        date = Value(date);
   static Insertable<Transaction> custom({
     Expression<int>? id,
-    Expression<double>? amount,
+    Expression<int>? amountMinor,
+    Expression<String>? currencyCode,
     Expression<String>? description,
     Expression<String>? category,
     Expression<String>? type,
@@ -388,7 +452,8 @@ class TransactionsCompanion extends UpdateCompanion<Transaction> {
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
-      if (amount != null) 'amount': amount,
+      if (amountMinor != null) 'amount_minor': amountMinor,
+      if (currencyCode != null) 'currency_code': currencyCode,
       if (description != null) 'description': description,
       if (category != null) 'category': category,
       if (type != null) 'type': type,
@@ -399,7 +464,8 @@ class TransactionsCompanion extends UpdateCompanion<Transaction> {
 
   TransactionsCompanion copyWith({
     Value<int>? id,
-    Value<double>? amount,
+    Value<int>? amountMinor,
+    Value<String>? currencyCode,
     Value<String?>? description,
     Value<String>? category,
     Value<String>? type,
@@ -408,7 +474,8 @@ class TransactionsCompanion extends UpdateCompanion<Transaction> {
   }) {
     return TransactionsCompanion(
       id: id ?? this.id,
-      amount: amount ?? this.amount,
+      amountMinor: amountMinor ?? this.amountMinor,
+      currencyCode: currencyCode ?? this.currencyCode,
       description: description ?? this.description,
       category: category ?? this.category,
       type: type ?? this.type,
@@ -423,8 +490,11 @@ class TransactionsCompanion extends UpdateCompanion<Transaction> {
     if (id.present) {
       map['id'] = Variable<int>(id.value);
     }
-    if (amount.present) {
-      map['amount'] = Variable<double>(amount.value);
+    if (amountMinor.present) {
+      map['amount_minor'] = Variable<int>(amountMinor.value);
+    }
+    if (currencyCode.present) {
+      map['currency_code'] = Variable<String>(currencyCode.value);
     }
     if (description.present) {
       map['description'] = Variable<String>(description.value);
@@ -448,7 +518,8 @@ class TransactionsCompanion extends UpdateCompanion<Transaction> {
   String toString() {
     return (StringBuffer('TransactionsCompanion(')
           ..write('id: $id, ')
-          ..write('amount: $amount, ')
+          ..write('amountMinor: $amountMinor, ')
+          ..write('currencyCode: $currencyCode, ')
           ..write('description: $description, ')
           ..write('category: $category, ')
           ..write('type: $type, ')
@@ -473,7 +544,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
 typedef $$TransactionsTableCreateCompanionBuilder =
     TransactionsCompanion Function({
       Value<int> id,
-      required double amount,
+      required int amountMinor,
+      required String currencyCode,
       Value<String?> description,
       required String category,
       required String type,
@@ -483,7 +555,8 @@ typedef $$TransactionsTableCreateCompanionBuilder =
 typedef $$TransactionsTableUpdateCompanionBuilder =
     TransactionsCompanion Function({
       Value<int> id,
-      Value<double> amount,
+      Value<int> amountMinor,
+      Value<String> currencyCode,
       Value<String?> description,
       Value<String> category,
       Value<String> type,
@@ -505,8 +578,13 @@ class $$TransactionsTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<double> get amount => $composableBuilder(
-    column: $table.amount,
+  ColumnFilters<int> get amountMinor => $composableBuilder(
+    column: $table.amountMinor,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get currencyCode => $composableBuilder(
+    column: $table.currencyCode,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -550,8 +628,13 @@ class $$TransactionsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<double> get amount => $composableBuilder(
-    column: $table.amount,
+  ColumnOrderings<int> get amountMinor => $composableBuilder(
+    column: $table.amountMinor,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get currencyCode => $composableBuilder(
+    column: $table.currencyCode,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -593,8 +676,15 @@ class $$TransactionsTableAnnotationComposer
   GeneratedColumn<int> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
 
-  GeneratedColumn<double> get amount =>
-      $composableBuilder(column: $table.amount, builder: (column) => column);
+  GeneratedColumn<int> get amountMinor => $composableBuilder(
+    column: $table.amountMinor,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get currencyCode => $composableBuilder(
+    column: $table.currencyCode,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<String> get description => $composableBuilder(
     column: $table.description,
@@ -648,7 +738,8 @@ class $$TransactionsTableTableManager
           updateCompanionCallback:
               ({
                 Value<int> id = const Value.absent(),
-                Value<double> amount = const Value.absent(),
+                Value<int> amountMinor = const Value.absent(),
+                Value<String> currencyCode = const Value.absent(),
                 Value<String?> description = const Value.absent(),
                 Value<String> category = const Value.absent(),
                 Value<String> type = const Value.absent(),
@@ -656,7 +747,8 @@ class $$TransactionsTableTableManager
                 Value<String?> rawAiInput = const Value.absent(),
               }) => TransactionsCompanion(
                 id: id,
-                amount: amount,
+                amountMinor: amountMinor,
+                currencyCode: currencyCode,
                 description: description,
                 category: category,
                 type: type,
@@ -666,7 +758,8 @@ class $$TransactionsTableTableManager
           createCompanionCallback:
               ({
                 Value<int> id = const Value.absent(),
-                required double amount,
+                required int amountMinor,
+                required String currencyCode,
                 Value<String?> description = const Value.absent(),
                 required String category,
                 required String type,
@@ -674,7 +767,8 @@ class $$TransactionsTableTableManager
                 Value<String?> rawAiInput = const Value.absent(),
               }) => TransactionsCompanion.insert(
                 id: id,
-                amount: amount,
+                amountMinor: amountMinor,
+                currencyCode: currencyCode,
                 description: description,
                 category: category,
                 type: type,

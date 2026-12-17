@@ -10,7 +10,8 @@ part 'app_database.g.dart';
 
 class Transactions extends Table {
   IntColumn get id => integer().autoIncrement()();
-  RealColumn get amount => real()();
+  IntColumn get amountMinor => integer()();
+  TextColumn get currencyCode => text().withLength(min: 3, max: 3)();
   TextColumn get description => text().withLength(max: 500).nullable()();
   TextColumn get category => text().withLength(max: 100)();
   TextColumn get type => text().withLength(max: 10)();

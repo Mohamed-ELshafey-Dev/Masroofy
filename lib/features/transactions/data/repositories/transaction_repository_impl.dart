@@ -33,7 +33,8 @@ class TransactionRepositoryImpl implements TransactionRepository {
         entities.add(
           TransactionEntity(
             id: row.id,
-            amount: row.amount,
+            amountMinor: row.amountMinor,
+            currencyCode: row.currencyCode,
             description: row.description,
             category: row.category,
             type: type,
@@ -58,7 +59,8 @@ class TransactionRepositoryImpl implements TransactionRepository {
           .into(_db.transactions)
           .insert(
             TransactionsCompanion.insert(
-              amount: transaction.amount,
+              amountMinor: transaction.amountMinor,
+              currencyCode: transaction.currencyCode,
               category: transaction.category,
               type: transaction.type.label,
               date: transaction.date,

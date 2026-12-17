@@ -18,7 +18,7 @@ void main() {
     });
 
     test('rejects a zero amount without touching the repository', () async {
-      final result = await useCase(_entity(amount: 0));
+      final result = await useCase(_entity(amountMinor: 0));
 
       switch (result) {
         case Failed(failure: ValidationFailure(:final code)):
@@ -36,35 +36,7 @@ void main() {
     });
 
     test('rejects a negative amount', () async {
-      final result = await useCase(_entity(amount: -12.5));
-
-      switch (result) {
-        case Failed(failure: ValidationFailure(:final code)):
-          expect(code, ValidationCode.amountNotPositive);
-        case Failed(:final failure):
-          fail('unexpected failure: ${failure.message}');
-        case Success():
-          fail('expected a ValidationFailure, got a Success');
-      }
-      expect(repository.saveCallCount, 0);
-    });
-
-    test('rejects a positive infinity amount', () async {
-      final result = await useCase(_entity(amount: double.infinity));
-
-      switch (result) {
-        case Failed(failure: ValidationFailure(:final code)):
-          expect(code, ValidationCode.amountNotPositive);
-        case Failed(:final failure):
-          fail('unexpected failure: ${failure.message}');
-        case Success():
-          fail('expected a ValidationFailure, got a Success');
-      }
-      expect(repository.saveCallCount, 0);
-    });
-
-    test('rejects a NaN amount', () async {
-      final result = await useCase(_entity(amount: double.nan));
+      final result = await useCase(_entity(amountMinor: -1250));
 
       switch (result) {
         case Failed(failure: ValidationFailure(:final code)):
@@ -127,12 +99,13 @@ void main() {
 }
 
 TransactionEntity _entity({
-  double amount = 50,
+  int amountMinor = 5000,
   String category = 'Food',
 }) {
   return TransactionEntity(
     id: 1,
-    amount: amount,
+    amountMinor: amountMinor,
+    currencyCode: 'EGP',
     category: category,
     type: TransactionType.expense,
     date: DateTime(2026, 8, 25),

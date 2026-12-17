@@ -23,7 +23,8 @@ void main() {
   group('TransactionRepositoryImpl', () {
     test('saves and reads back a transaction', () async {
       final entity = _entity(
-        amount: 50.5,
+        amountMinor: 5050,
+        currencyCode: 'EGP',
         description: 'Lunch',
         category: 'Food',
         type: TransactionType.expense,
@@ -46,7 +47,8 @@ void main() {
           expect(data, hasLength(1));
           final stored = data.single;
           expect(stored.id, id);
-          expect(stored.amount, 50.5);
+          expect(stored.amountMinor, 5050);
+          expect(stored.currencyCode, 'EGP');
           expect(stored.description, 'Lunch');
           expect(stored.category, 'Food');
           expect(stored.type, TransactionType.expense);
@@ -70,7 +72,7 @@ void main() {
 
     test('deletes a transaction by id', () async {
       await repository.saveTransaction(_entity(id: null));
-      await repository.saveTransaction(_entity(id: null, amount: 20));
+      await repository.saveTransaction(_entity(id: null, amountMinor: 2000));
 
       final before = await repository.getAllTransactions();
       final ids = switch (before) {
@@ -108,7 +110,8 @@ void main() {
 
 TransactionEntity _entity({
   int? id,
-  double amount = 50,
+  int amountMinor = 5000,
+  String currencyCode = 'EGP',
   String? description,
   String category = 'Food',
   TransactionType type = TransactionType.expense,
@@ -117,7 +120,8 @@ TransactionEntity _entity({
 }) {
   return TransactionEntity(
     id: id,
-    amount: amount,
+    amountMinor: amountMinor,
+    currencyCode: currencyCode,
     description: description,
     category: category,
     type: type,

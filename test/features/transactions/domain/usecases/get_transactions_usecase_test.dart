@@ -25,7 +25,7 @@ void main() {
       switch (result) {
         case Success(:final data):
           expect(data, hasLength(1));
-          expect(data.single.amount, 50);
+          expect(data.single.amountMinor, 5000);
         case Failed(:final failure):
           fail('unexpected failure: ${failure.message}');
       }
@@ -58,10 +58,11 @@ void main() {
   });
 }
 
-TransactionEntity _entity({double amount = 50}) {
+TransactionEntity _entity({int amountMinor = 5000}) {
   return TransactionEntity(
     id: 1,
-    amount: amount,
+    amountMinor: amountMinor,
+    currencyCode: 'EGP',
     category: 'Food',
     type: TransactionType.expense,
     date: DateTime(2026, 8, 25),

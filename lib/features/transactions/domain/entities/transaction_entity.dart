@@ -4,7 +4,12 @@ import '../../../../core/utils/transaction_type.dart';
 
 class TransactionEntity extends Equatable {
   final int? id;
-  final double amount;
+
+  /// Amount in integer minor units (e.g. piastres for EGP).
+  final int amountMinor;
+
+  /// ISO 4217 currency code the amount is denominated in.
+  final String currencyCode;
   final String? description;
   final String category;
   final TransactionType type;
@@ -13,7 +18,8 @@ class TransactionEntity extends Equatable {
 
   const TransactionEntity({
     this.id,
-    required this.amount,
+    required this.amountMinor,
+    required this.currencyCode,
     this.description,
     required this.category,
     required this.type,
@@ -24,7 +30,8 @@ class TransactionEntity extends Equatable {
   @override
   List<Object?> get props => [
     id,
-    amount,
+    amountMinor,
+    currencyCode,
     description,
     category,
     type,

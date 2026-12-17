@@ -175,10 +175,11 @@ void main() {
   });
 }
 
-TransactionEntity _entity({int id = 1, double amount = 50}) {
+TransactionEntity _entity({int id = 1, int amountMinor = 5000}) {
   return TransactionEntity(
     id: id,
-    amount: amount,
+    amountMinor: amountMinor,
+    currencyCode: 'EGP',
     category: 'Food',
     type: TransactionType.expense,
     date: DateTime(2026, 8, 25),

@@ -13,7 +13,7 @@ class AddTransactionUseCase {
 
   /// Returns the new row id, or a [ValidationFailure].
   Future<Result<int>> call(TransactionEntity transaction) async {
-    if (!transaction.amount.isFinite || transaction.amount <= 0) {
+    if (transaction.amountMinor <= 0) {
       return Failed(
         ValidationFailure(
           'Amount must be greater than zero',
