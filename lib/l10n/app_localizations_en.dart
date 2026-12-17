@@ -120,4 +120,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get validationInvalidId => 'Invalid transaction';
+
+  @override
+  String get comingSoon => 'Coming soon';
 }

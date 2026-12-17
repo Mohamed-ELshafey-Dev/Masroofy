@@ -110,5 +110,8 @@
   "@validationCategoryEmpty": { "description": "Validation message when the transaction category is blank" },
 
   "validationInvalidId": "Invalid transaction",
-  "@validationInvalidId": { "description": "Validation message when a transaction id is zero or negative" }
+  "@validationInvalidId": { "description": "Validation message when a transaction id is zero or negative" },
+
+  "comingSoon": "Coming soon",
+  "@comingSoon": { "description": "Placeholder message for screens not built yet" }
 }

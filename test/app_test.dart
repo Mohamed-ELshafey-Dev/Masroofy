@@ -27,7 +27,11 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('No transactions yet'), findsOneWidget);
+    expect(find.text('Dashboard'), findsWidgets);
+    expect(find.text('Transactions'), findsWidgets);
+    expect(find.text('Quick Add'), findsWidgets);
+    expect(find.text('Analytics'), findsWidgets);
+    expect(find.text('Settings'), findsWidgets);
     expect(
       tester.widget<MaterialApp>(find.byType(MaterialApp)).themeMode,
       ThemeMode.system,
@@ -43,9 +47,9 @@ void main() {
 
     settings.setLocale(const Locale('ar'));
     await tester.pumpAndSettle();
-    expect(find.text('لا توجد معاملات بعد'), findsOneWidget);
+    expect(find.text('الرئيسية'), findsWidgets);
     expect(
-      Directionality.of(tester.element(find.text('لا توجد معاملات بعد'))),
+      Directionality.of(tester.element(find.text('الرئيسية').first)),
       TextDirection.rtl,
     );
     expect(
@@ -68,9 +72,9 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('لا توجد معاملات بعد'), findsOneWidget);
+    expect(find.text('الرئيسية'), findsWidgets);
     expect(
-      Directionality.of(tester.element(find.text('لا توجد معاملات بعد'))),
+      Directionality.of(tester.element(find.text('الرئيسية').first)),
       TextDirection.rtl,
     );
   });

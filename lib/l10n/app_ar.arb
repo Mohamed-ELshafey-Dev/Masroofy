@@ -46,5 +46,7 @@
 
   "validationAmountNotPositive": "يجب أن يكون المبلغ أكبر من صفر",
   "validationCategoryEmpty": "لا يمكن أن تكون الفئة فارغة",
-  "validationInvalidId": "المعاملة غير صالحة"
+  "validationInvalidId": "المعاملة غير صالحة",
+
+  "comingSoon": "قريبًا"
 }

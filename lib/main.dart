@@ -7,6 +7,7 @@ import 'l10n/app_localizations.dart';
 import 'core/localization/locale_resolver.dart';
 import 'core/observers/app_bloc_observer.dart';
 import 'core/theme/app_theme.dart';
+import 'features/shell/presentation/pages/app_shell.dart';
 import 'features/settings/presentation/cubit/settings_cubit.dart';
 import 'features/settings/presentation/cubit/settings_state.dart';
 import 'injection.dart';
@@ -51,27 +52,9 @@ class MasroofyApp extends StatelessWidget {
           ],
           supportedLocales: const [Locale('en'), Locale('ar')],
 
-          home: const _PlaceholderHome(),
+          home: const AppShell(),
         );
       },
-    );
-  }
-}
-
-class _PlaceholderHome extends StatelessWidget {
-  const _PlaceholderHome();
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    return Scaffold(
-      appBar: AppBar(title: Text(l10n.appTitle)),
-      body: Center(
-        child: Text(
-          l10n.noTransactions,
-          style: Theme.of(context).textTheme.bodyLarge,
-        ),
-      ),
     );
   }
 }

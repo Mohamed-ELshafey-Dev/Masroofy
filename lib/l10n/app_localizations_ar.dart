@@ -119,4 +119,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get validationInvalidId => 'المعاملة غير صالحة';
+
+  @override
+  String get comingSoon => 'قريبًا';
 }
