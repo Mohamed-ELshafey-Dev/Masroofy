@@ -2,6 +2,7 @@ import 'package:equatable/equatable.dart';
 
 import '../../../../core/error/failure.dart';
 import '../../domain/entities/transaction_entity.dart';
+import '../../domain/value_objects/transactions_filter.dart';
 
 /// State contract for [TransactionsCubit]; sealed for exhaustive switches.
 sealed class TransactionsState extends Equatable {
@@ -24,6 +25,16 @@ class TransactionsLoading extends TransactionsState {
 /// The repository returned an empty list.
 class TransactionsEmpty extends TransactionsState {
   const TransactionsEmpty();
+}
+
+/// There are transactions, but none match the active filter.
+class TransactionsFilteredEmpty extends TransactionsState {
+  final TransactionsFilter filter;
+
+  const TransactionsFilteredEmpty(this.filter);
+
+  @override
+  List<Object?> get props => [filter];
 }
 
 /// The repository returned at least one transaction.

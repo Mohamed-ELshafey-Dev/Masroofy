@@ -23,6 +23,8 @@ import 'features/transactions/domain/usecases/add_transaction_usecase.dart'
     as _i58;
 import 'features/transactions/domain/usecases/delete_transaction_usecase.dart'
     as _i721;
+import 'features/transactions/domain/usecases/filter_transactions_usecase.dart'
+    as _i634;
 import 'features/transactions/domain/usecases/watch_transactions_usecase.dart'
     as _i474;
 import 'features/transactions/presentation/cubit/transactions_cubit.dart'
@@ -36,6 +38,9 @@ _i174.GetIt init(
 }) {
   final gh = _i526.GetItHelper(getIt, environment, environmentFilter);
   gh.factory<_i837.SettingsCubit>(() => _i837.SettingsCubit());
+  gh.factory<_i634.FilterTransactionsUseCase>(
+    () => const _i634.FilterTransactionsUseCase(),
+  );
   gh.lazySingleton<_i111.AppDatabase>(() => _i111.AppDatabase());
   gh.lazySingleton<_i783.TransactionRepository>(
     () => _i298.TransactionRepositoryImpl(gh<_i111.AppDatabase>()),
@@ -53,6 +58,7 @@ _i174.GetIt init(
     () => _i259.TransactionsCubit(
       gh<_i474.WatchTransactionsUseCase>(),
       gh<_i721.DeleteTransactionUseCase>(),
+      gh<_i634.FilterTransactionsUseCase>(),
     ),
   );
   return getIt;

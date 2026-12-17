@@ -7,7 +7,9 @@ import 'package:masroofy/core/error/result.dart';
 import 'package:masroofy/core/utils/transaction_type.dart';
 import 'package:masroofy/features/transactions/domain/entities/transaction_entity.dart';
 import 'package:masroofy/features/transactions/domain/usecases/delete_transaction_usecase.dart';
+import 'package:masroofy/features/transactions/domain/usecases/filter_transactions_usecase.dart';
 import 'package:masroofy/features/transactions/domain/usecases/watch_transactions_usecase.dart';
+import 'package:masroofy/features/transactions/domain/value_objects/transactions_filter.dart';
 import 'package:masroofy/features/transactions/presentation/cubit/transactions_cubit.dart';
 import 'package:masroofy/features/transactions/presentation/cubit/transactions_state.dart';
 
@@ -19,16 +21,21 @@ void main() {
   late FakeTransactionRepository repository;
   late WatchTransactionsUseCase watchTransactions;
   late DeleteTransactionUseCase deleteTransaction;
+  late FilterTransactionsUseCase filterTransactions;
 
   setUp(() {
     repository = FakeTransactionRepository();
     addTearDown(repository.dispose);
     watchTransactions = WatchTransactionsUseCase(repository);
     deleteTransaction = DeleteTransactionUseCase(repository);
+    filterTransactions = const FilterTransactionsUseCase();
   });
 
-  TransactionsCubit buildCubit() =>
-      TransactionsCubit(watchTransactions, deleteTransaction);
+  TransactionsCubit buildCubit() => TransactionsCubit(
+    watchTransactions,
+    deleteTransaction,
+    filterTransactions,
+  );
 
   group('TransactionsCubit', () {
     blocTest<TransactionsCubit, TransactionsState>(
@@ -309,6 +316,211 @@ void main() {
       ],
     );
 
+    blocTest<TransactionsCubit, TransactionsState>(
+      'setFilter by type narrows the loaded list',
+      build: buildCubit,
+      act: (cubit) async {
+        await cubit.load();
+        repository.emit(
+          Success([
+            _entity(id: 1, category: 'Food'),
+            _entity(
+              id: 2,
+              category: 'Salary',
+              type: TransactionType.income,
+            ),
+          ]),
+        );
+        await _flush();
+        cubit.setFilter(
+          const TransactionsFilter(type: TransactionType.income),
+        );
+      },
+      expect: () => [
+        const TransactionsLoading(),
+        isA<TransactionsLoaded>().having(
+          (s) => s.transactions.map((t) => t.id),
+          'ids',
+          [1, 2],
+        ),
+        isA<TransactionsLoaded>().having(
+          (s) => s.transactions.map((t) => t.id),
+          'ids',
+          [2],
+        ),
+      ],
+      verify: (_) {
+        expect(repository.watchCallCount, 1);
+      },
+    );
+
+    blocTest<TransactionsCubit, TransactionsState>(
+      'setFilter matches query in description and category ignoring case',
+      build: buildCubit,
+      act: (cubit) async {
+        await cubit.load();
+        repository.emit(
+          Success([
+            _entity(id: 1, description: 'Lunch with team', category: 'Food'),
+            _entity(id: 2, description: 'Taxi ride', category: 'Transport'),
+          ]),
+        );
+        await _flush();
+        cubit.setFilter(const TransactionsFilter(query: '  LUNCH '));
+        cubit.setFilter(const TransactionsFilter(query: 'TRANSPORT'));
+      },
+      expect: () => [
+        const TransactionsLoading(),
+        isA<TransactionsLoaded>().having((s) => s.transactions.length, 'len', 2),
+        isA<TransactionsLoaded>().having(
+          (s) => s.transactions.map((t) => t.id),
+          'ids',
+          [1],
+        ),
+        isA<TransactionsLoaded>().having(
+          (s) => s.transactions.map((t) => t.id),
+          'ids',
+          [2],
+        ),
+      ],
+    );
+
+    blocTest<TransactionsCubit, TransactionsState>(
+      'emits FilteredEmpty when nothing matches and clearFilter restores all',
+      build: buildCubit,
+      act: (cubit) async {
+        await cubit.load();
+        repository.emit(Success([_entity(id: 1), _entity(id: 2)]));
+        await _flush();
+        cubit.setFilter(const TransactionsFilter(query: 'no such thing'));
+        cubit.clearFilter();
+      },
+      expect: () => [
+        const TransactionsLoading(),
+        isA<TransactionsLoaded>().having((s) => s.transactions.length, 'len', 2),
+        const TransactionsFilteredEmpty(
+          TransactionsFilter(query: 'no such thing'),
+        ),
+        isA<TransactionsLoaded>().having((s) => s.transactions.length, 'len', 2),
+      ],
+    );
+
+    blocTest<TransactionsCubit, TransactionsState>(
+      'empty stream stays TransactionsEmpty even with an active filter',
+      build: () => buildCubit()..setFilter(
+        const TransactionsFilter(type: TransactionType.income),
+      ),
+      act: (cubit) async {
+        await cubit.load();
+        repository.emit(const Success(<TransactionEntity>[]));
+        await _flush();
+      },
+      expect: () => [const TransactionsLoading(), const TransactionsEmpty()],
+    );
+
+    blocTest<TransactionsCubit, TransactionsState>(
+      'setFilter before data arrives applies to the next stream event',
+      build: buildCubit,
+      act: (cubit) async {
+        cubit.setFilter(const TransactionsFilter(type: TransactionType.income));
+        await cubit.load();
+        repository.emit(
+          Success([
+            _entity(id: 1),
+            _entity(id: 2, type: TransactionType.income),
+          ]),
+        );
+        await _flush();
+      },
+      expect: () => [
+        const TransactionsLoading(),
+        isA<TransactionsLoaded>().having(
+          (s) => s.transactions.map((t) => t.id),
+          'ids',
+          [2],
+        ),
+      ],
+    );
+
+    blocTest<TransactionsCubit, TransactionsState>(
+      'subsequent stream events honour the active filter',
+      build: buildCubit,
+      act: (cubit) async {
+        await cubit.load();
+        repository.emit(
+          Success([
+            _entity(id: 1),
+            _entity(id: 2, type: TransactionType.income),
+          ]),
+        );
+        await _flush();
+        cubit.setFilter(const TransactionsFilter(type: TransactionType.income));
+        repository.emit(Success([_entity(id: 1)]));
+        await _flush();
+        repository.emit(const Success(<TransactionEntity>[]));
+        await _flush();
+      },
+      expect: () => [
+        const TransactionsLoading(),
+        isA<TransactionsLoaded>().having((s) => s.transactions.length, 'len', 2),
+        isA<TransactionsLoaded>().having(
+          (s) => s.transactions.map((t) => t.id),
+          'ids',
+          [2],
+        ),
+        const TransactionsFilteredEmpty(
+          TransactionsFilter(type: TransactionType.income),
+        ),
+        const TransactionsEmpty(),
+      ],
+    );
+
+    blocTest<TransactionsCubit, TransactionsState>(
+      'setFilter emits nothing before any stream data arrives',
+      build: buildCubit,
+      act: (cubit) => cubit.setFilter(
+        const TransactionsFilter(type: TransactionType.income),
+      ),
+      expect: () => const <TransactionsState>[],
+    );
+
+    test('filter getter reflects the applied filter', () {
+      final cubit = buildCubit();
+      addTearDown(cubit.close);
+      expect(cubit.filter, TransactionsFilter.none);
+
+      const filter = TransactionsFilter(
+        type: TransactionType.income,
+        query: 'pay',
+      );
+      cubit.setFilter(filter);
+      expect(cubit.filter, filter);
+
+      cubit.clearFilter();
+      expect(cubit.filter, TransactionsFilter.none);
+    });
+
+    blocTest<TransactionsCubit, TransactionsState>(
+      'delete failure from FilteredEmpty emits TransactionsError',
+      build: buildCubit,
+      act: (cubit) async {
+        await cubit.load();
+        repository.emit(Success([_entity(id: 1)]));
+        await _flush();
+        cubit.setFilter(const TransactionsFilter(query: 'missing'));
+        repository.deleteResult = const Failed(
+          DatabaseFailure('delete failed'),
+        );
+        await cubit.delete(1);
+      },
+      expect: () => [
+        const TransactionsLoading(),
+        isA<TransactionsLoaded>(),
+        const TransactionsFilteredEmpty(TransactionsFilter(query: 'missing')),
+        isA<TransactionsError>(),
+      ],
+    );
+
     test('does not emit after close while delete is in flight', () async {
       final cubit = buildCubit();
       await cubit.load();
@@ -326,13 +538,20 @@ void main() {
   });
 }
 
-TransactionEntity _entity({int id = 1, int amountMinor = 5000}) {
+TransactionEntity _entity({
+  int id = 1,
+  int amountMinor = 5000,
+  String? description,
+  String category = 'Food',
+  TransactionType type = TransactionType.expense,
+}) {
   return TransactionEntity(
     id: id,
     amountMinor: amountMinor,
     currencyCode: 'EGP',
-    category: 'Food',
-    type: TransactionType.expense,
+    description: description,
+    category: category,
+    type: type,
     date: DateTime(2026, 8, 25),
   );
 }
