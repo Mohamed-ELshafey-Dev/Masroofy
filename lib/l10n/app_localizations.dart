@@ -206,6 +206,12 @@ abstract class AppLocalizations {
   /// **'Save'**
   String get save;
 
+  /// Label for the transaction type selector on the add form
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get type;
+
   /// Label for transaction amount input field
   ///
   /// In en, this message translates to:

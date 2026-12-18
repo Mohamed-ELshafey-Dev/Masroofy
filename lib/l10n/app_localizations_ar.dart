@@ -63,6 +63,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get save => 'حفظ';
 
   @override
+  String get type => 'النوع';
+
+  @override
   String get amount => 'المبلغ';
 
   @override

@@ -51,11 +51,15 @@ class AppChoiceChip extends StatelessWidget {
                     Icon(Icons.check, size: 16, color: foreground),
                     const SizedBox(width: 4),
                   ],
-                  Text(
-                    label,
-                    style: theme.textTheme.labelLarge?.copyWith(
-                      color: foreground,
-                      fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
+                  Flexible(
+                    child: Text(
+                      label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.labelLarge?.copyWith(
+                        color: foreground,
+                        fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
+                      ),
                     ),
                   ),
                 ],

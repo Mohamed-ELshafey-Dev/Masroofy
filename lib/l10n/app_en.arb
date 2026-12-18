@@ -55,6 +55,9 @@
   "save": "Save",
   "@save": { "description": "Generic save button label" },
 
+  "type": "Type",
+  "@type": { "description": "Label for the transaction type selector on the add form" },
+
   "amount": "Amount",
   "@amount": { "description": "Label for transaction amount input field" },
 

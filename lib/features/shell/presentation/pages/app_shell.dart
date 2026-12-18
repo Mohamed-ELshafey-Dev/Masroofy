@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../l10n/app_localizations.dart';
+import '../../../transactions/presentation/pages/add_transaction_screen.dart';
 import '../../../transactions/presentation/pages/transactions_screen.dart';
 
 /// Bottom-tab app shell with five destinations; Quick Add opens a route.
@@ -18,7 +19,7 @@ class _AppShellState extends State<AppShell> {
     if (index == 2) {
       Navigator.of(context).push(
         MaterialPageRoute<void>(
-          builder: (_) => const _AddTransactionPlaceholder(),
+          builder: (_) => const AddTransactionScreen(),
         ),
       );
       return;
@@ -233,16 +234,5 @@ class _SettingsPlaceholder extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return _PlaceholderScaffold(title: AppLocalizations.of(context)!.settings);
-  }
-}
-
-class _AddTransactionPlaceholder extends StatelessWidget {
-  const _AddTransactionPlaceholder();
-
-  @override
-  Widget build(BuildContext context) {
-    return _PlaceholderScaffold(
-      title: AppLocalizations.of(context)!.addTransaction,
-    );
   }
 }

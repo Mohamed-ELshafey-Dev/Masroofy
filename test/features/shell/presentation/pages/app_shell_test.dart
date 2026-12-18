@@ -1,12 +1,17 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hydrated_bloc/hydrated_bloc.dart';
 import 'package:masroofy/core/error/result.dart';
 import 'package:masroofy/core/theme/app_theme.dart';
+import 'package:masroofy/features/settings/presentation/cubit/settings_cubit.dart';
 import 'package:masroofy/features/transactions/domain/entities/transaction_entity.dart';
+import 'package:masroofy/features/transactions/presentation/pages/add_transaction_screen.dart';
 import 'package:masroofy/features/shell/presentation/pages/app_shell.dart';
 import 'package:masroofy/l10n/app_localizations.dart';
 
+import '../../../../helpers/fake_hydrated_storage.dart';
 import '../../../../helpers/fake_transaction_repository.dart';
 import '../../../../helpers/test_di.dart';
 
@@ -14,12 +19,16 @@ void main() {
   late FakeTransactionRepository repository;
 
   setUp(() {
+    HydratedBloc.storage = FakeHydratedStorage();
     repository = FakeTransactionRepository();
     addTearDown(repository.dispose);
     configureTestDependencies(repository: repository);
   });
 
-  tearDown(resetTestDependencies);
+  tearDown(() {
+    HydratedBloc.storage = null;
+    resetTestDependencies();
+  });
 
   Future<void> pumpShell(
     WidgetTester tester, {
@@ -29,18 +38,23 @@ void main() {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
+    final settings = SettingsCubit();
+    addTearDown(settings.close);
     await tester.pumpWidget(
-      MaterialApp(
-        theme: AppTheme.light,
-        locale: locale,
-        supportedLocales: const [Locale('en'), Locale('ar')],
-        localizationsDelegates: const [
-          AppLocalizations.delegate,
-          GlobalMaterialLocalizations.delegate,
-          GlobalWidgetsLocalizations.delegate,
-          GlobalCupertinoLocalizations.delegate,
-        ],
-        home: const AppShell(),
+      BlocProvider<SettingsCubit>.value(
+        value: settings,
+        child: MaterialApp(
+          theme: AppTheme.light,
+          locale: locale,
+          supportedLocales: const [Locale('en'), Locale('ar')],
+          localizationsDelegates: const [
+            AppLocalizations.delegate,
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          home: const AppShell(),
+        ),
       ),
     );
     await tester.pumpAndSettle();
@@ -113,8 +127,12 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('shell-tab-2')));
     await tester.pumpAndSettle();
 
+    expect(find.byType(AddTransactionScreen), findsOneWidget);
     expect(find.text('Add Transaction'), findsWidgets);
-    expect(find.text('Coming soon'), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('add-transaction-save')),
+      findsOneWidget,
+    );
 
     await tester.pageBack();
     await tester.pumpAndSettle();

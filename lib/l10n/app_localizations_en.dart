@@ -64,6 +64,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get save => 'Save';
 
   @override
+  String get type => 'Type';
+
+  @override
   String get amount => 'Amount';
 
   @override
