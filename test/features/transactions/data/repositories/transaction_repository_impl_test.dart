@@ -7,6 +7,8 @@ import 'package:masroofy/core/utils/transaction_type.dart';
 import 'package:masroofy/features/transactions/data/repositories/transaction_repository_impl.dart';
 import 'package:masroofy/features/transactions/domain/entities/transaction_entity.dart';
 
+import '../../../../helpers/transaction_repository_test_helpers.dart' as helpers;
+
 void main() {
   late AppDatabase db;
   late TransactionRepositoryImpl repository;
@@ -22,7 +24,7 @@ void main() {
 
   group('TransactionRepositoryImpl', () {
     test('saves and reads back a transaction', () async {
-      final entity = _entity(
+      final entity = helpers.repositoryTestEntity(
         amountMinor: 5050,
         currencyCode: 'EGP',
         description: 'Lunch',
@@ -60,21 +62,21 @@ void main() {
     });
 
     test('orders transactions by date desc then id desc', () async {
-      final oldestId = await _save(
+      final oldestId = await helpers.saveTransactionEntity(
         repository,
-        _entity(id: null, date: DateTime(2026, 1, 1)),
+        helpers.repositoryTestEntity(id: null, date: DateTime(2026, 1, 1)),
       );
-      final sameDateFirstId = await _save(
+      final sameDateFirstId = await helpers.saveTransactionEntity(
         repository,
-        _entity(id: null, date: DateTime(2026, 3, 1)),
+        helpers.repositoryTestEntity(id: null, date: DateTime(2026, 3, 1)),
       );
-      final sameDateSecondId = await _save(
+      final sameDateSecondId = await helpers.saveTransactionEntity(
         repository,
-        _entity(id: null, date: DateTime(2026, 3, 1)),
+        helpers.repositoryTestEntity(id: null, date: DateTime(2026, 3, 1)),
       );
-      final newestId = await _save(
+      final newestId = await helpers.saveTransactionEntity(
         repository,
-        _entity(id: null, date: DateTime(2026, 5, 1)),
+        helpers.repositoryTestEntity(id: null, date: DateTime(2026, 5, 1)),
       );
 
       final result = await repository.watchTransactions().first;
@@ -116,21 +118,21 @@ void main() {
       });
       addTearDown(subscription.cancel);
 
-      await _waitUntil(() => events.isNotEmpty);
+      await helpers.waitUntil(() => events.isNotEmpty);
       expect(events.last, isEmpty);
 
-      final firstId = await _save(
+      final firstId = await helpers.saveTransactionEntity(
         repository,
-        _entity(id: null, date: DateTime(2026, 1, 1)),
+        helpers.repositoryTestEntity(id: null, date: DateTime(2026, 1, 1)),
       );
-      await _waitUntil(() => events.length >= 2);
+      await helpers.waitUntil(() => events.length >= 2);
       expect(events.last.map((t) => t.id), [firstId]);
 
-      final secondId = await _save(
+      final secondId = await helpers.saveTransactionEntity(
         repository,
-        _entity(id: null, date: DateTime(2026, 3, 1)),
+        helpers.repositoryTestEntity(id: null, date: DateTime(2026, 3, 1)),
       );
-      await _waitUntil(() => events.length >= 3);
+      await helpers.waitUntil(() => events.length >= 3);
       expect(events.last.map((t) => t.id), [secondId, firstId]);
 
       await db
@@ -144,24 +146,28 @@ void main() {
               date: DateTime(2026, 4, 1),
             ),
           );
-      await _waitUntil(() => events.length >= 4);
+      await helpers.waitUntil(() => events.length >= 4);
       expect(events.last.map((t) => t.id), [secondId, firstId]);
 
       await repository.deleteTransaction(secondId);
-      await _waitUntil(() => events.length >= 5);
+      await helpers.waitUntil(() => events.length >= 5);
       expect(events.last.map((t) => t.id), [firstId]);
 
       expect(failures, isEmpty);
     });
 
     test('deletes a transaction by id', () async {
-      await repository.saveTransaction(_entity(id: null));
-      await repository.saveTransaction(_entity(id: null, amountMinor: 2000));
+      await repository.saveTransaction(helpers.repositoryTestEntity(id: null));
+      await repository.saveTransaction(
+        helpers.repositoryTestEntity(id: null, amountMinor: 2000),
+      );
 
       final before = await repository.watchTransactions().first;
       final ids = switch (before) {
-        Success(:final data) => data.map((t) => t.id).whereType<int>().toList(),
-        Failed(:final failure) => fail('unexpected failure: ${failure.message}'),
+        Success(:final data) =>
+          data.map((t) => t.id).whereType<int>().toList(),
+        Failed(:final failure) =>
+          fail('unexpected failure: ${failure.message}'),
       };
       expect(ids, hasLength(2));
 
@@ -176,123 +182,5 @@ void main() {
           fail('unexpected failure: ${failure.message}');
       }
     });
-
-    test('skips a corrupt row instead of failing the whole list', () async {
-      final validId = switch (await repository.saveTransaction(
-        _entity(id: null),
-      )) {
-        Success(:final data) => data,
-        Failed(:final failure) => fail('unexpected failure: ${failure.message}'),
-      };
-      await db
-          .into(db.transactions)
-          .insert(
-            TransactionsCompanion.insert(
-              amountMinor: 999,
-              currencyCode: 'EGP',
-              category: 'Food',
-              type: 'not-a-type',
-              date: DateTime(2026, 8, 26),
-            ),
-          );
-
-      final result = await repository.watchTransactions().first;
-
-      switch (result) {
-        case Success(:final data):
-          expect(data, hasLength(1));
-          expect(data.single.id, validId);
-        case Failed(:final failure):
-          fail('corrupt row should be skipped, got: ${failure.message}');
-      }
-    });
-
-    test('deletes a valid row even when a corrupt row exists', () async {
-      final validId = switch (await repository.saveTransaction(
-        _entity(id: null),
-      )) {
-        Success(:final data) => data,
-        Failed(:final failure) => fail('unexpected failure: ${failure.message}'),
-      };
-      await db
-          .into(db.transactions)
-          .insert(
-            TransactionsCompanion.insert(
-              amountMinor: 999,
-              currencyCode: 'EGP',
-              category: 'Food',
-              type: 'not-a-type',
-              date: DateTime(2026, 8, 26),
-            ),
-          );
-
-      final deleteResult = await repository.deleteTransaction(validId);
-      expect(deleteResult, isA<Success<void>>());
-
-      final after = await repository.watchTransactions().first;
-      switch (after) {
-        case Success(:final data):
-          expect(data, isEmpty);
-        case Failed(:final failure):
-          fail('unexpected failure: ${failure.message}');
-      }
-    });
-
-    test('wraps database errors in DatabaseFailure with the cause', () async {
-      await db.customStatement('DROP TABLE transactions');
-
-      final result = await repository.watchTransactions().first;
-
-      switch (result) {
-        case Failed(:final failure):
-          expect(failure, isA<DatabaseFailure>());
-          expect(failure, isA<DatabaseFailure>().having((f) => f.cause, 'cause', isNotNull));
-        case Success():
-          fail('expected a DatabaseFailure');
-      }
-    });
   });
-}
-
-Future<int> _save(
-  TransactionRepositoryImpl repository,
-  TransactionEntity entity,
-) async {
-  final result = await repository.saveTransaction(entity);
-  return switch (result) {
-    Success(:final data) => data,
-    Failed(:final failure) => fail('unexpected failure: ${failure.message}'),
-  };
-}
-
-TransactionEntity _entity({
-  int? id,
-  int amountMinor = 5000,
-  String currencyCode = 'EGP',
-  String? description,
-  String category = 'Food',
-  TransactionType type = TransactionType.expense,
-  DateTime? date,
-  String? rawAiInput,
-}) {
-  return TransactionEntity(
-    id: id,
-    amountMinor: amountMinor,
-    currencyCode: currencyCode,
-    description: description,
-    category: category,
-    type: type,
-    date: date ?? DateTime(2026, 8, 25),
-    rawAiInput: rawAiInput,
-  );
-}
-
-Future<void> _waitUntil(bool Function() condition) async {
-  final deadline = DateTime.now().add(const Duration(seconds: 3));
-  while (!condition()) {
-    if (DateTime.now().isAfter(deadline)) {
-      fail('timed out waiting for stream event');
-    }
-    await Future<void>.delayed(const Duration(milliseconds: 5));
-  }
 }

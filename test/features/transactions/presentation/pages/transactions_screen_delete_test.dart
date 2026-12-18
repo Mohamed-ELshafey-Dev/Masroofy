@@ -21,9 +21,7 @@ void main() {
   ) async {
     await harness.pumpScreen(tester);
     repository.emit(
-      Success([
-        helpers.transactionsScreenEntity(id: 7, description: 'Coffee'),
-      ]),
+      Success([helpers.transactionsScreenEntity(id: 7, description: 'Coffee')]),
     );
     await tester.pump();
 
@@ -61,9 +59,7 @@ void main() {
   testWidgets('swipe delete asks for confirmation and deletes', (tester) async {
     await harness.pumpScreen(tester);
     repository.emit(
-      Success([
-        helpers.transactionsScreenEntity(id: 3, description: 'Taxi'),
-      ]),
+      Success([helpers.transactionsScreenEntity(id: 3, description: 'Taxi')]),
     );
     await tester.pump();
 
@@ -86,9 +82,7 @@ void main() {
   ) async {
     await harness.pumpScreen(tester);
     repository.emit(
-      Success([
-        helpers.transactionsScreenEntity(id: 1, description: 'Lunch'),
-      ]),
+      Success([helpers.transactionsScreenEntity(id: 1, description: 'Lunch')]),
     );
     await tester.pump();
     repository.deleteResult = const Failed(DatabaseFailure('delete failed'));
