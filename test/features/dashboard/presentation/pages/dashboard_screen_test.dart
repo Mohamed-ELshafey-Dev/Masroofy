@@ -194,6 +194,29 @@ void main() {
     );
   });
 
+  testWidgets('recent list shows at most five across all currencies', (
+    tester,
+  ) async {
+    await pumpScreen(tester);
+    repository.emit(
+      Success([
+        for (var i = 1; i <= 7; i++)
+          _entity(
+            id: i,
+            amountMinor: i * 100,
+            currencyCode: ['EGP', 'USD', 'KWD', 'SAR', 'AED'][i % 5],
+          ),
+      ]),
+    );
+    await tester.pumpAndSettle();
+
+    for (var i = 1; i <= 5; i++) {
+      expect(find.byKey(ValueKey('dashboard-recent-$i')), findsOneWidget);
+    }
+    expect(find.byKey(const ValueKey('dashboard-recent-6')), findsNothing);
+    expect(find.byKey(const ValueKey('dashboard-recent-7')), findsNothing);
+  });
+
   testWidgets('error state localizes failure and retry reloads', (
     tester,
   ) async {

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:masroofy/core/error/failure.dart';
@@ -9,6 +11,8 @@ import 'package:masroofy/features/transactions/presentation/cubit/add_transactio
 import 'package:masroofy/features/transactions/presentation/cubit/add_transaction_state.dart';
 
 import '../../../../helpers/fake_transaction_repository.dart';
+
+Future<void> _flush() => Future<void>.delayed(const Duration(milliseconds: 10));
 
 void main() {
   late FakeTransactionRepository repository;
@@ -88,6 +92,50 @@ void main() {
       final cubit = buildCubit();
       addTearDown(cubit.close);
       expect(cubit.state, const AddTransactionEditing());
+    });
+
+    test('re-entrant submit is ignored while a save is in flight', () async {
+      final completer = Completer<Result<int>>();
+      repository.pendingSave = completer;
+      final cubit = buildCubit();
+      addTearDown(cubit.close);
+      final states = <AddTransactionState>[];
+      final sub = cubit.stream.listen(states.add);
+      addTearDown(sub.cancel);
+
+      final first = cubit.submit(_entity());
+      await _flush();
+      await cubit.submit(_entity());
+      expect(repository.saveCallCount, 1);
+      expect(cubit.state, const AddTransactionSubmitting());
+
+      completer.complete(const Success(5));
+      await first;
+      await _flush();
+
+      expect(repository.saveCallCount, 1);
+      expect(states, const [
+        AddTransactionSubmitting(),
+        AddTransactionSuccess(5),
+      ]);
+    });
+
+    test('does not emit success after close while a save is in flight', () async {
+      final completer = Completer<Result<int>>();
+      repository.pendingSave = completer;
+      final cubit = buildCubit();
+      final states = <AddTransactionState>[];
+      final sub = cubit.stream.listen(states.add);
+      addTearDown(sub.cancel);
+
+      final future = cubit.submit(_entity());
+      await _flush();
+      await cubit.close();
+      completer.complete(const Success(7));
+      await future;
+      await _flush();
+
+      expect(states, const [AddTransactionSubmitting()]);
     });
   });
 }

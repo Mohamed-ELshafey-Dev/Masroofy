@@ -3,8 +3,10 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hydrated_bloc/hydrated_bloc.dart';
 import 'package:masroofy/core/error/result.dart';
+import 'package:masroofy/core/utils/transaction_type.dart';
 import 'package:masroofy/features/settings/presentation/cubit/settings_cubit.dart';
 import 'package:masroofy/features/transactions/domain/entities/transaction_entity.dart';
+import 'package:masroofy/features/transactions/presentation/pages/add_transaction_screen.dart';
 import 'package:masroofy/main.dart';
 
 import 'helpers/fake_hydrated_storage.dart';
@@ -89,5 +91,61 @@ void main() {
       Directionality.of(tester.element(find.text('الرئيسية').first)),
       TextDirection.rtl,
     );
+  });
+
+  testWidgets('real app renders every screen in Arabic at 320px without overflow', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(320, 700);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    repository.initialWatchEvents = [
+      Success([
+        TransactionEntity(
+          id: 1,
+          amountMinor: 500000,
+          currencyCode: 'EGP',
+          category: '🍔 Food & Drinks',
+          type: TransactionType.income,
+          date: DateTime(2026, 8, 25),
+        ),
+        TransactionEntity(
+          id: 2,
+          amountMinor: 12345,
+          currencyCode: 'KWD',
+          category: '🚗 Transport',
+          type: TransactionType.expense,
+          date: DateTime(2026, 8, 24),
+        ),
+      ]),
+    ];
+    final settings = SettingsCubit()..setLocale(const Locale('ar'));
+    addTearDown(settings.close);
+
+    await tester.pumpWidget(
+      BlocProvider.value(value: settings, child: const MasroofyApp()),
+    );
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(find.text('الرصيد'), findsOneWidget);
+    expect(find.text('+5,000.00 EGP'), findsWidgets);
+
+    await tester.tap(find.byKey(const ValueKey('shell-tab-1')));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(find.text('المعاملات'), findsWidgets);
+    expect(find.byKey(const ValueKey('transaction-row-1')), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('shell-tab-2')));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(find.byType(AddTransactionScreen), findsOneWidget);
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const ValueKey('shell-tab-4')));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(find.byKey(const ValueKey('settings-currency')), findsOneWidget);
   });
 }

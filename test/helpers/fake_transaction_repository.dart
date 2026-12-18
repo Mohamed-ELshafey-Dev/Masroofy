@@ -27,6 +27,7 @@ class FakeTransactionRepository implements TransactionRepository {
   TransactionEntity? savedTransaction;
   int? deletedId;
   Completer<Result<void>>? pendingDelete;
+  Completer<Result<int>>? pendingSave;
 
   final List<StreamController<Result<List<TransactionEntity>>>> _controllers = [];
   StreamController<Result<List<TransactionEntity>>>? _latestController;
@@ -76,6 +77,8 @@ class FakeTransactionRepository implements TransactionRepository {
   Future<Result<int>> saveTransaction(TransactionEntity transaction) async {
     saveCallCount++;
     savedTransaction = transaction;
+    final pending = pendingSave;
+    if (pending != null) return pending.future;
     return saveResult ?? const Success(1);
   }
 

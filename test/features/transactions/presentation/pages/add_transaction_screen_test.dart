@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -176,6 +178,36 @@ void main() {
     );
     expect(find.text('Add Transaction'), findsOneWidget);
     expect(repository.saveCallCount, 1);
+  });
+
+  testWidgets('disables save and shows a spinner while submitting', (
+    tester,
+  ) async {
+    final completer = Completer<Result<int>>();
+    repository.pendingSave = completer;
+    await pumpScreen(tester);
+
+    await tester.enterText(
+      find.byKey(const ValueKey('add-transaction-amount')),
+      '25',
+    );
+    await tester.pump();
+    final saveFinder = find.byKey(const ValueKey('add-transaction-save'));
+    await tester.ensureVisible(saveFinder);
+    await tester.pumpAndSettle();
+    await tester.tap(saveFinder);
+    await tester.pump();
+
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    final button = tester.widget<FilledButton>(saveFinder);
+    expect(button.onPressed, isNull);
+    expect(repository.saveCallCount, 1);
+
+    completer.complete(const Success(9));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Transaction saved!'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 5));
   });
 
   testWidgets('date field opens the date picker', (tester) async {
