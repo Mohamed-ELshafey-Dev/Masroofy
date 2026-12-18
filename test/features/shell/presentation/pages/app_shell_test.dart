@@ -145,6 +145,18 @@ void main() {
     );
   });
 
+  testWidgets('Settings tab shows the settings screen', (tester) async {
+    await pumpShell(tester);
+
+    await tester.tap(find.byKey(const ValueKey('shell-tab-4')));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const ValueKey('settings-theme')), findsOneWidget);
+    expect(find.byKey(const ValueKey('settings-language')), findsOneWidget);
+    expect(find.byKey(const ValueKey('settings-currency')), findsOneWidget);
+    expect(find.text('EGP'), findsOneWidget);
+  });
+
   testWidgets('renders Arabic tab labels in RTL without overflow', (
     tester,
   ) async {

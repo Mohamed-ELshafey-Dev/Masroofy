@@ -139,5 +139,30 @@ class AppLocalizationsAr extends AppLocalizations {
   String get noFilterResults => 'لا توجد معاملات تطابق التصفية';
 
   @override
+  String get theme => 'المظهر';
+
+  @override
+  String get themeSystem => 'النظام';
+
+  @override
+  String get themeLight => 'فاتح';
+
+  @override
+  String get themeDark => 'داكن';
+
+  @override
+  String get followDevice => 'حسب الجهاز';
+
+  @override
+  String get languageEnglish => 'الإنجليزية';
+
+  @override
+  String get languageArabic => 'العربية';
+
+  @override
+  String get currencyHelper =>
+      'تغيير العملة يؤثر فقط على المعاملات الجديدة وإجماليات لوحة الرئيسية. لا يتم تحويل المبالغ الحالية أو تغيير عملتها.';
+
+  @override
   String get retry => 'إعادة المحاولة';
 }

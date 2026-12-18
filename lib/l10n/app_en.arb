@@ -130,6 +130,22 @@
   "noFilterResults": "No transactions match your filters",
   "@noFilterResults": { "description": "Empty state when filters exclude every transaction" },
 
+  "theme": "Theme",
+  "@theme": { "description": "Settings row label for theme selection" },
+  "themeSystem": "System",
+  "@themeSystem": { "description": "Theme option that follows the device setting" },
+  "themeLight": "Light",
+  "@themeLight": { "description": "Light theme option" },
+  "themeDark": "Dark",
+  "@themeDark": { "description": "Dark theme option" },
+  "followDevice": "Follow device",
+  "@followDevice": { "description": "Language option that follows the device locale" },
+  "languageEnglish": "English",
+  "@languageEnglish": { "description": "English language option label" },
+  "languageArabic": "Arabic",
+  "@languageArabic": { "description": "Arabic language option label" },
+  "currencyHelper": "Changing currency only affects new transactions and dashboard totals. Existing amounts are never converted or relabeled.",
+  "@currencyHelper": { "description": "Helper text on the currency setting explaining its scope" },
   "retry": "Retry",
   "@retry": { "description": "Button to retry a failed load" }
 }

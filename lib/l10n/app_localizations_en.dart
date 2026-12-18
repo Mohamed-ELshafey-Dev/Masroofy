@@ -140,5 +140,30 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noFilterResults => 'No transactions match your filters';
 
   @override
+  String get theme => 'Theme';
+
+  @override
+  String get themeSystem => 'System';
+
+  @override
+  String get themeLight => 'Light';
+
+  @override
+  String get themeDark => 'Dark';
+
+  @override
+  String get followDevice => 'Follow device';
+
+  @override
+  String get languageEnglish => 'English';
+
+  @override
+  String get languageArabic => 'Arabic';
+
+  @override
+  String get currencyHelper =>
+      'Changing currency only affects new transactions and dashboard totals. Existing amounts are never converted or relabeled.';
+
+  @override
   String get retry => 'Retry';
 }

@@ -356,6 +356,54 @@ abstract class AppLocalizations {
   /// **'No transactions match your filters'**
   String get noFilterResults;
 
+  /// Settings row label for theme selection
+  ///
+  /// In en, this message translates to:
+  /// **'Theme'**
+  String get theme;
+
+  /// Theme option that follows the device setting
+  ///
+  /// In en, this message translates to:
+  /// **'System'**
+  String get themeSystem;
+
+  /// Light theme option
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get themeLight;
+
+  /// Dark theme option
+  ///
+  /// In en, this message translates to:
+  /// **'Dark'**
+  String get themeDark;
+
+  /// Language option that follows the device locale
+  ///
+  /// In en, this message translates to:
+  /// **'Follow device'**
+  String get followDevice;
+
+  /// English language option label
+  ///
+  /// In en, this message translates to:
+  /// **'English'**
+  String get languageEnglish;
+
+  /// Arabic language option label
+  ///
+  /// In en, this message translates to:
+  /// **'Arabic'**
+  String get languageArabic;
+
+  /// Helper text on the currency setting explaining its scope
+  ///
+  /// In en, this message translates to:
+  /// **'Changing currency only affects new transactions and dashboard totals. Existing amounts are never converted or relabeled.'**
+  String get currencyHelper;
+
   /// Button to retry a failed load
   ///
   /// In en, this message translates to:

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../l10n/app_localizations.dart';
 import '../../../dashboard/presentation/pages/dashboard_screen.dart';
+import '../../../settings/presentation/pages/settings_screen.dart';
 import '../../../transactions/presentation/pages/add_transaction_screen.dart';
 import '../../../transactions/presentation/pages/transactions_screen.dart';
 
@@ -33,7 +34,7 @@ class _AppShellState extends State<AppShell> {
       0 => const DashboardScreen(),
       1 => const TransactionsScreen(),
       3 => const _AnalyticsPlaceholder(),
-      4 => const _SettingsPlaceholder(),
+      4 => const SettingsScreen(),
       _ => const DashboardScreen(),
     };
   }
@@ -217,14 +218,5 @@ class _AnalyticsPlaceholder extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return _PlaceholderScaffold(title: AppLocalizations.of(context)!.analytics);
-  }
-}
-
-class _SettingsPlaceholder extends StatelessWidget {
-  const _SettingsPlaceholder();
-
-  @override
-  Widget build(BuildContext context) {
-    return _PlaceholderScaffold(title: AppLocalizations.of(context)!.settings);
   }
 }
