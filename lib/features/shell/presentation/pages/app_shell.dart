@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../l10n/app_localizations.dart';
+import '../../../transactions/presentation/pages/transactions_screen.dart';
 
 /// Bottom-tab app shell with five destinations; Quick Add opens a route.
 class AppShell extends StatefulWidget {
@@ -28,7 +29,7 @@ class _AppShellState extends State<AppShell> {
   Widget _buildBody() {
     return switch (_selectedIndex) {
       0 => const _DashboardPlaceholder(),
-      1 => const _TransactionsPlaceholder(),
+      1 => const TransactionsScreen(),
       3 => const _AnalyticsPlaceholder(),
       4 => const _SettingsPlaceholder(),
       _ => const _DashboardPlaceholder(),
@@ -214,17 +215,6 @@ class _DashboardPlaceholder extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return _PlaceholderScaffold(title: AppLocalizations.of(context)!.dashboard);
-  }
-}
-
-class _TransactionsPlaceholder extends StatelessWidget {
-  const _TransactionsPlaceholder();
-
-  @override
-  Widget build(BuildContext context) {
-    return _PlaceholderScaffold(
-      title: AppLocalizations.of(context)!.transactions,
-    );
   }
 }
 

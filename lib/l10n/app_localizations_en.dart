@@ -123,4 +123,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get comingSoon => 'Coming soon';
+
+  @override
+  String get all => 'All';
+
+  @override
+  String get clearFilter => 'Clear filters';
+
+  @override
+  String get noFilterResults => 'No transactions match your filters';
+
+  @override
+  String get retry => 'Retry';
 }

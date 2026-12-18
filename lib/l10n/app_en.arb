@@ -113,5 +113,17 @@
   "@validationInvalidId": { "description": "Validation message when a transaction id is zero or negative" },
 
   "comingSoon": "Coming soon",
-  "@comingSoon": { "description": "Placeholder message for screens not built yet" }
+  "@comingSoon": { "description": "Placeholder message for screens not built yet" },
+
+  "all": "All",
+  "@all": { "description": "Filter chip label for all transaction types" },
+
+  "clearFilter": "Clear filters",
+  "@clearFilter": { "description": "Button that clears the active transaction filters" },
+
+  "noFilterResults": "No transactions match your filters",
+  "@noFilterResults": { "description": "Empty state when filters exclude every transaction" },
+
+  "retry": "Retry",
+  "@retry": { "description": "Button to retry a failed load" }
 }

@@ -48,5 +48,10 @@
   "validationCategoryEmpty": "لا يمكن أن تكون الفئة فارغة",
   "validationInvalidId": "المعاملة غير صالحة",
 
-  "comingSoon": "قريبًا"
+  "comingSoon": "قريبًا",
+
+  "all": "الكل",
+  "clearFilter": "مسح التصفية",
+  "noFilterResults": "لا توجد معاملات تطابق التصفية",
+  "retry": "إعادة المحاولة"
 }

@@ -325,6 +325,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Coming soon'**
   String get comingSoon;
+
+  /// Filter chip label for all transaction types
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get all;
+
+  /// Button that clears the active transaction filters
+  ///
+  /// In en, this message translates to:
+  /// **'Clear filters'**
+  String get clearFilter;
+
+  /// Empty state when filters exclude every transaction
+  ///
+  /// In en, this message translates to:
+  /// **'No transactions match your filters'**
+  String get noFilterResults;
+
+  /// Button to retry a failed load
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get retry;
 }
 
 class _AppLocalizationsDelegate

@@ -1,11 +1,26 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:masroofy/core/error/result.dart';
 import 'package:masroofy/core/theme/app_theme.dart';
+import 'package:masroofy/features/transactions/domain/entities/transaction_entity.dart';
 import 'package:masroofy/features/shell/presentation/pages/app_shell.dart';
 import 'package:masroofy/l10n/app_localizations.dart';
 
+import '../../../../helpers/fake_transaction_repository.dart';
+import '../../../../helpers/test_di.dart';
+
 void main() {
+  late FakeTransactionRepository repository;
+
+  setUp(() {
+    repository = FakeTransactionRepository();
+    addTearDown(repository.dispose);
+    configureTestDependencies(repository: repository);
+  });
+
+  tearDown(resetTestDependencies);
+
   Future<void> pumpShell(
     WidgetTester tester, {
     Locale locale = const Locale('en'),
@@ -85,6 +100,7 @@ void main() {
   testWidgets('Quick Add pushes a route and keeps the selected tab', (
     tester,
   ) async {
+    repository.initialWatchEvents = [const Success(<TransactionEntity>[])];
     await pumpShell(tester);
 
     await tester.tap(find.byKey(const ValueKey('shell-tab-1')));

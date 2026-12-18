@@ -122,4 +122,16 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get comingSoon => 'قريبًا';
+
+  @override
+  String get all => 'الكل';
+
+  @override
+  String get clearFilter => 'مسح التصفية';
+
+  @override
+  String get noFilterResults => 'لا توجد معاملات تطابق التصفية';
+
+  @override
+  String get retry => 'إعادة المحاولة';
 }

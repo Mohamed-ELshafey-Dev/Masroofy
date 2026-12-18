@@ -39,7 +39,9 @@ class TransactionsCubit extends Cubit<TransactionsState> {
     final previous = _subscription;
     _subscription = null;
     if (previous != null) {
-      await previous.cancel();
+      // Cancel the previous subscription without blocking the new one; the
+      // cancel callback runs synchronously before the new listen.
+      unawaited(previous.cancel());
     }
     if (isClosed) return;
     _subscription = _watchTransactions().listen(_onData);
