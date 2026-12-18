@@ -3,7 +3,7 @@
 Working agreements for AI agents (and humans) touching this repository.
 Read this before editing anything.
 
-> Last verified against the repo at commit `84b3fb2`. If the code and this file
+> Last verified against the repo at commit `bad1c0f`. If the code and this file
 > disagree, the code wins — then fix this file in the same PR.
 
 ---
@@ -13,12 +13,16 @@ Read this before editing anything.
 **Masroofy (مصروفي)** — bilingual (Arabic RTL / English LTR) personal finance
 tracker. 100% offline, AI-assisted transaction entry. Flutter + Bloc + Drift.
 
-Current phase: **Phase 2 — State management (Bloc/Cubit)** per the career roadmap.
+Current phase: **Phase 2 — State management (Bloc/Cubit) — complete.** Next is
+Phase 3 (categories/budgets and migrations) per the career roadmap.
 
-- Done: `transactions` feature domain + data layers, three use cases,
-  `TransactionsState` + `TransactionsCubit`, bloc tests.
-- Not started: any screen/widget UI, categories feature, Quick Add, Analytics,
-  Settings, AI (Gemini / ML Kit).
+- Done: `transactions` domain + data layers, use cases (add/delete/watch/filter),
+  `TransactionsCubit` + Transactions screen, `AddTransactionCubit` + manual entry
+  form, `GetDashboardSummaryUseCase` + `DashboardCubit` + Dashboard screen,
+  hydrated `SettingsCubit` + Settings screen, bottom-tab shell, money
+  parser/formatter with minor units + currency codes, en/ar localization.
+- Not started: categories feature, chat-style Quick Add, Analytics screen/cubit,
+  AI (Gemini / ML Kit).
 - The receipt-scan feature is postponed; voice input is post-V1. Do not start them.
 
 ---
@@ -167,10 +171,11 @@ copy generated code; implement in Flutter on top of the layers above.
 
 ## Open decisions (owner: Mohamed — do not resolve unilaterally)
 
-| Decision | Context |
-|---|---|
-| Where transaction ordering lives | `142ecf7` removed `orderBy date desc` from `getAllTransactions`; it currently returns DB order. Dashboard "recent transactions" needs a defined order. Repository vs use case is undecided. |
-| Cross-screen refresh | Cubits are factories, so one screen saving a transaction does not notify another. `watchTransactions` was reverted in `142ecf7`; no replacement mechanism is chosen yet. |
+None currently. Phase 2 decisions resolved by the owner: transactions are ordered
+newest first (date desc, id desc) in the repository; cross-screen refresh uses the
+`watchTransactions()` stream; changing currency only affects new transactions and
+dashboard totals and never converts/relabels existing amounts; unsupported device
+locales fall back to Arabic (RTL-first).
 
 ---
 
@@ -178,13 +183,10 @@ copy generated code; implement in Flutter on top of the layers above.
 
 | Debt | Phase |
 |---|---|
-| `AppDatabase` hardcodes its `QueryExecutor` in the constructor → no in-memory DB tests (repository impl is untested) | 6 |
 | `category` is free text; roadmap wants `CategoriesTable` + FK + `BudgetsTable` | 3 |
 | No `MigrationStrategy`; `schemaVersion` is 1 and nothing has shipped yet | 3 |
 | No Android permissions yet (`INTERNET`, `CAMERA`, `RECORD_AUDIO`); iOS usage descriptions missing | 4 |
-| No GitHub Actions CI workflow (deferred from Phase 0) | 7 |
 | `pubspec.yaml` description is still the Flutter placeholder | 8 |
-| `main.dart` still shows `_PlaceholderHome`; no screen consumes `TransactionsCubit` yet | 2 |
 
 ---
 
@@ -196,19 +198,27 @@ lib/
 │   ├── ai/            → Gemini client, ML Kit wrapper      (empty — Phase 4)
 │   ├── database/      → Drift schema + generated code
 │   ├── error/         → Failure hierarchy, Result<T>
-│   ├── localization/  → locale helpers                    (empty — Phase 5)
+│   ├── localization/  → failure/category localizers, locale resolver
+│   ├── observers/     → AppBlocObserver
 │   ├── theme/         → AppTheme light/dark
-│   └── utils/         → constants, TransactionType
-├── features/transactions/
-│   ├── data/repositories/        → TransactionRepositoryImpl
-│   ├── domain/{entities,repositories,usecases}/
-│   └── presentation/cubit/       → TransactionsCubit + TransactionsState
+│   ├── utils/         → constants, TransactionType, money parser/formatter
+│   └── widgets/       → MoneyText, AppChoiceChip
+├── features/
+│   ├── transactions/
+│   │   ├── data/repositories/      → TransactionRepositoryImpl
+│   │   ├── domain/{entities,repositories,usecases,value_objects}/
+│   │   └── presentation/{cubit,pages,widgets}/
+│   ├── dashboard/{domain,presentation}/
+│   ├── settings/presentation/      → SettingsCubit + SettingsScreen
+│   ├── shell/presentation/         → AppShell bottom tabs
+│   ├── analytics/                  → scaffolded (not started)
+│   └── quick_add/                  → scaffolded (not started)
 ├── l10n/              → ARB sources + generated localizations
 ├── injection.dart     → configureDependencies()
 └── main.dart          → MasroofyApp
 test/
-├── helpers/           → shared fakes
-└── features/transactions/{domain/usecases,presentation/cubit}/
+├── helpers/           → shared fakes and DI test setup
+└── features/…         → mirrors lib/features/
 ```
 
 `session_state.md` (repo root) tracks where the work currently stands — update it

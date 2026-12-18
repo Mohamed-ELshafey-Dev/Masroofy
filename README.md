@@ -3,7 +3,7 @@
 > **Your personal finance tracker, powered by AI.**  
 > Bilingual (Arabic + English) • Chat-style input • 100% offline
 
-[![CI](https://github.com/MedoAlshafei/Masroofy/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/MedoAlshafei/Masroofy/actions/workflows/ci.yml)
+[![CI](https://github.com/Mohamed-ELshafey-Dev/Masroofy/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Mohamed-ELshafey-Dev/Masroofy/actions/workflows/ci.yml)
 
 Masroofy is a mobile personal finance tracker designed for young Arabs. Type, speak, or photograph a receipt — AI fills in the rest. No accounts, no cloud, no subscriptions. Your money data stays on your device.
 
@@ -41,39 +41,34 @@ income vs. expense — sign, icon, and position carry that meaning instead.
 
 ## 🏗 Architecture
 
-Target structure. Only `core/{database,error,theme,utils}`, `l10n`, and the
-transactions `domain` + `data` layers have code today — the roadmap tracks the rest.
+Current structure after Phase 2 (state management + real screens). The `analytics`
+and `quick_add` feature folders are scaffolded but have no code yet.
 
 ```
 lib/
 ├── core/
-│   ├── database/         # Drift database + table definitions
+│   ├── database/         # Drift database + generated code
 │   ├── error/            # Failure types, Result<T> sealed class
+│   ├── localization/     # Failure/category localizers, locale resolver
+│   ├── observers/        # Bloc observer
 │   ├── theme/            # Light + dark ThemeData (mirrors DESIGN-apple.md)
-│   ├── utils/            # Constants, enums, helpers
-│   ├── ai/               # Gemini API, ML Kit wrappers
-│   └── localization/     # Localization utilities
+│   ├── utils/            # Constants, TransactionType, money parser/formatter
+│   └── widgets/          # Shared widgets (MoneyText, AppChoiceChip)
 ├── l10n/                 # ARB files + generated AppLocalizations
 ├── features/
 │   ├── transactions/
-│   │   ├── data/         # Repository implementations, models
-│   │   ├── domain/       # Entities, repository contracts, use cases
-│   │   └── presentation/ # Blocs, screens, widgets
+│   │   ├── data/         # Drift repository implementation
+│   │   ├── domain/       # Entity, repository contract, use cases, filter
+│   │   └── presentation/ # Cubits, transactions list, add-transaction form
 │   ├── dashboard/
-│   │   ├── data/
-│   │   ├── domain/
-│   │   └── presentation/
-│   ├── analytics/
-│   │   ├── data/
-│   │   ├── domain/
-│   │   └── presentation/
-│   ├── quick_add/
-│   │   ├── data/
-│   │   ├── domain/
-│   │   └── presentation/
-│   └── settings/
-│       ├── data/
-│       └── domain/
+│   │   ├── domain/       # DashboardSummary + GetDashboardSummaryUseCase
+│   │   └── presentation/ # DashboardCubit + DashboardScreen
+│   ├── settings/
+│   │   └── presentation/ # Hydrated SettingsCubit + SettingsScreen
+│   ├── shell/
+│   │   └── presentation/ # Bottom-tab AppShell
+│   ├── analytics/        # Scaffolded (not started)
+│   └── quick_add/        # Scaffolded (not started)
 ├── injection.dart        # DI setup (hand-written registrations)
 ├── injection.config.dart # DI graph — generated, do not edit
 └── main.dart             # App entry point
@@ -126,15 +121,15 @@ flutter analyze
 - [x] Localization setup (Arabic + English)
 - [x] Core scaffolding (error types, theme, constants)
 - [x] Use Cases (transactions feature) — get, add, delete
-- [ ] Bloc/Cubit state management
-- [ ] Dashboard screen
-- [ ] Quick Add screen (chat-style input)
-- [ ] Transactions list screen
+- [x] Bloc/Cubit state management
+- [x] Dashboard screen (active-currency totals + recent transactions)
+- [ ] Quick Add screen (chat-style input — manual entry form exists)
+- [x] Transactions list screen (search, filters, delete)
 - [ ] Analytics screen
-- [ ] Settings screen
+- [x] Settings screen (theme, language, currency)
 - [ ] Gemini API integration
-- [ ] ML Kit receipt scanner
-- [ ] Testing suite
+- [ ] ML Kit receipt scanner (postponed)
+- [x] Testing suite (unit, cubit, widget, in-memory repository tests)
 - [ ] Play Store deployment
 
 ## 👤 Author

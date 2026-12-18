@@ -2,50 +2,45 @@
 
 ## Where I Am
 
-- Phase: 2 — Transactions Cubit, delete-failure state decided
-- Current topic: Keep the transaction list visible when a delete fails
-- Last thing I did: split fetch into `_fetch()`, made delete reload without a Loading flash, added `TransactionsActionFailed extends TransactionsLoaded` so the list survives a failed delete, updated tests/docs (24/24 green, `flutter analyze` clean)
+- Phase: 2 — State management (Bloc/Cubit) complete
+- Current topic: Phase 2 closeout — Settings screen, cross-cutting tests, and docs
+- Last thing I did: committed C6 Settings screen, D1 cross-cutting en/ar RTL tests, and D2 docs; 157 tests green and `flutter analyze` clean
 
 ## What I Built So Far
 
 - [x] Phase 0 — Project Setup complete (feature-first structure, pubspec packages, DI engine, professional README, MIT LICENSE)
 - [x] Localization infrastructure — app_en.arb + app_ar.arb with generated AppLocalizations classes
-- [x] Core scaffolding — sealed Failure hierarchy, Result<T> type, light/dark theme (#0066cc), app constants, TransactionType enum
-- [x] Configured core type-safe relational Drift schema (Transactions table)
+- [x] Core scaffolding — sealed Failure hierarchy, Result<T> type, light/dark theme matching DESIGN-apple.md, app constants, TransactionType enum
+- [x] Configured core type-safe relational Drift schema (Transactions table) with `int amountMinor` + `String currencyCode`
 - [x] Built pure TransactionEntity domain class (Equatable, TransactionType enum)
-- [x] Exposed abstract TransactionRepository contract boundary
-- [x] Implemented concrete TransactionRepositoryImpl registered via @LazySingleton(as: TransactionRepository)
-- [x] Renamed Error<T> to Failed<T> in Result (no longer shadows dart:core Error)
-- [x] Refactored transaction type from raw String → TransactionType enum, with tryFromString for corrupt rows
-- [x] Repository contract now returns Result — try/catch maps DB errors to DatabaseFailure, bad rows to UnexpectedFailure
-- [x] Business logic Use Cases — GetTransactionsUseCase, AddTransactionUseCase, DeleteTransactionUseCase
-- [x] Regenerated injection.config.dart — three use cases registered as factories
-- [x] AGENT_INSTRUCTIONS.md — conventions, hard rules, and known debt for future agents
-- [x] Phase 2 — TransactionsState sealed class (Initial, Loading, Empty, Loaded, Error with Failure)
-- [x] Phase 2 — TransactionsCubit (@injectable factory, maps Result → state, zero business logic)
-- [x] Phase 2 — bloc_test suite (load with data, load empty, load failure, delete reload, delete failure)
-- [x] Phase 2 — Regenerated injection.config.dart with TransactionsCubit factory
-- [x] Localization readiness — `ValidationFailure` carries a `ValidationCode` (amount/category/id); use cases return codes, messages stay developer-facing
-- [x] Localization readiness — `FailureLocalizer` extension maps failures to localized en/ar text (`lib/core/localization/failure_localizer.dart`)
-- [x] Localization readiness — failure keys added to both ARBs; `MaterialApp` title localized via `onGenerateTitle`
-- [x] Localization readiness — tests for every validation code + every failure type in both locales
-- [x] Phase 2 — delete keeps the list visible: success reloads without Loading; failure emits `TransactionsActionFailed` (subclass of `TransactionsLoaded`)
-- [ ] GitHub Actions CI workflow (deferred from Phase 0)
+- [x] TransactionRepository contract + Drift implementation with error mapping, failure causes, corrupt-row skipping, newest-first ordering (date desc, id desc), in-memory `AppDatabase.forTesting`
+- [x] Use cases — AddTransaction, DeleteTransaction, WatchTransactions, FilterTransactions, GetDashboardSummary
+- [x] Money utilities — CurrencyInfo, MoneyFormatter, MoneyParser with Arabic-Indic/Eastern Arabic digit and separator normalization; MoneyText forces LTR
+- [x] Bloc/Cubit state management — sealed Equatable states, Failure objects in error states, zero business logic in cubits
+- [x] TransactionsCubit — watches the stream, search/type filters, delete with confirmation, silent reload, delete failure keeps list visible
+- [x] Transactions screen — loading/empty/loaded/filtered-empty/error states, reusable overflow-safe TransactionRow, AppChoiceChip, localized categories
+- [x] AddTransactionCubit + manual entry screen — amount parsing, active settings currency, type/category chips, date picker, description, inline errors, success snackbar
+- [x] DashboardCubit + Dashboard screen — active-currency totals only, recent 5 across all currencies with each row's own currency code, error retry
+- [x] SettingsCubit (Hydrated) + Settings screen — theme mode, language (follow device/en/ar), currency with helper text; defaults system/null/EGP, fallback locale Arabic
+- [x] App shell with five bottom tabs and Quick Add route; root `MasroofyApp` bound to settings theme/locale and bloc observer
+- [x] Design tokens aligned with DESIGN-apple.md (single accent, no red/green income vs expense, 44px+ targets, directional layouts)
+- [x] Test suite — 157 tests: unit, use-case, bloc_test, widget en/ar RTL, in-memory repository, DI-backed app flow
+- [x] GitHub Actions CI workflow (analyze + test)
 
 ## Current File I'm Working On
 
-None — the failure-localization pass is closed and committed.
+None — Phase 2 is closed and committed.
 
 ## My Last Question
 
-None — `ValidationFailure` now carries a code; the presentation layer localizes it and never shows `Failure.message`.
+None — all Phase 2 decisions were answered by the owner (ordering, cross-screen watch refresh, currency semantics, locale fallback, exact session_state template).
 
 ## What I Was Told
 
-Phase 2 milestone: sealed TransactionsState with explicit Empty variant, thin TransactionsCubit that maps Result to state, comprehensive bloc_test coverage. Cubits are factories (not singletons). Failure object stored in Error state (not a formatted string) for localization in Phase 5.
+Changing currency only affects new transactions and dashboard totals; existing amounts are never converted or relabeled (stated in the currency row helper text en + ar). Dashboard totals include only the active currency while recent transactions span all currencies using each row's own `currencyCode`. Never sum raw minor units across currencies. Keep `ValidationCode.amountNotPositive`, normalize Arabic digits/separators in MoneyParser, force LTR for money text in Arabic, and keep the exact session_state.md template.
 
 Standing instruction: never push to git — commit locally only; the owner pushes when ready.
 
 ## What I'm Trying to Do Right Now
 
-Localization-readiness pass is complete: 23/23 tests green, `flutter analyze` clean. Next up is Phase 2 presentation UI (Transactions screen / Dashboard widgets) or Phase 3. Known blockers carried forward: AppDatabase cannot be opened against an in-memory database (Phase 6 tests), category is still free text (Phase 3), and Android permissions for Gemini/ML Kit are missing (Phase 4).
+Phase 2 is complete: 157/157 tests green, `flutter analyze` clean, docs updated. Next is Phase 3 (categories table, budgets, migrations) or the Analytics screen when the owner decides; receipt scan remains postponed and voice input is post-V1.
