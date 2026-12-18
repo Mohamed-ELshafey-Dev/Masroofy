@@ -167,6 +167,11 @@ copy generated code; implement in Flutter on top of the layers above.
 - Cubits: `bloc_test` for every state transition, success and failure paths.
 - Tests mirror the `lib/` structure under `test/`.
 
+### File size & widgets
+
+File size: keep hand-written Dart files under ~150 lines (hard cap 200 in lib/). Every custom
+widget goes in its own file: feature widgets in presentation/widgets/, shared ones in core/widgets/.
+
 ---
 
 ## Open decisions (owner: Mohamed — do not resolve unilaterally)
