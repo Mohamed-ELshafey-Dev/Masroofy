@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:masroofy/core/error/result.dart';
 import 'package:masroofy/core/utils/transaction_type.dart';
-import 'package:masroofy/features/transactions/domain/entities/transaction_entity.dart';
 
 import '../../../../helpers/dashboard_screen_test_helpers.dart' as helpers;
+import '../../../../helpers/fake_transaction_repository.dart';
 
 void main() {
   late helpers.DashboardScreenHarness harness;

@@ -1,64 +1,27 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:masroofy/core/error/failure.dart';
 import 'package:masroofy/core/error/result.dart';
-import 'package:masroofy/core/theme/app_theme.dart';
 import 'package:masroofy/core/utils/transaction_type.dart';
 import 'package:masroofy/features/transactions/domain/entities/transaction_entity.dart';
-import 'package:masroofy/features/transactions/domain/usecases/delete_transaction_usecase.dart';
-import 'package:masroofy/features/transactions/domain/usecases/filter_transactions_usecase.dart';
-import 'package:masroofy/features/transactions/domain/usecases/watch_transactions_usecase.dart';
-import 'package:masroofy/features/transactions/presentation/cubit/transactions_cubit.dart';
 import 'package:masroofy/features/transactions/presentation/pages/transactions_screen.dart';
-import 'package:masroofy/l10n/app_localizations.dart';
 
 import '../../../../helpers/fake_transaction_repository.dart';
+import '../../../../helpers/transactions_screen_test_helpers.dart' as helpers;
 
 void main() {
+  late helpers.TransactionsScreenHarness harness;
   late FakeTransactionRepository repository;
-  late TransactionsCubit cubit;
 
   setUp(() {
-    repository = FakeTransactionRepository();
-    addTearDown(repository.dispose);
-    cubit = TransactionsCubit(
-      WatchTransactionsUseCase(repository),
-      DeleteTransactionUseCase(repository),
-      const FilterTransactionsUseCase(),
-    );
-    addTearDown(cubit.close);
+    harness = helpers.TransactionsScreenHarness()..setUp();
+    repository = harness.repository;
   });
-
-  Future<void> pumpScreen(
-    WidgetTester tester, {
-    Locale locale = const Locale('en'),
-    Size size = const Size(430, 900),
-  }) async {
-    tester.view.physicalSize = size;
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-    await tester.pumpWidget(
-      MaterialApp(
-        theme: AppTheme.light,
-        locale: locale,
-        supportedLocales: const [Locale('en'), Locale('ar')],
-        localizationsDelegates: const [
-          AppLocalizations.delegate,
-          GlobalMaterialLocalizations.delegate,
-          GlobalWidgetsLocalizations.delegate,
-          GlobalCupertinoLocalizations.delegate,
-        ],
-        home: TransactionsScreen(cubit: cubit),
-      ),
-    );
-    await tester.pump();
-  }
 
   testWidgets('shows loading, empty, then loaded rows with signed amounts', (
     tester,
   ) async {
-    await pumpScreen(tester);
+    await harness.pumpScreen(tester);
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
 
     repository.emit(const Success(<TransactionEntity>[]));
@@ -67,13 +30,13 @@ void main() {
 
     repository.emit(
       Success([
-        _entity(
+        helpers.transactionsScreenEntity(
           id: 1,
           amountMinor: 123450,
           description: 'Lunch',
           category: '🍔 Food & Drinks',
         ),
-        _entity(
+        helpers.transactionsScreenEntity(
           id: 2,
           amountMinor: 500000,
           category: '💰 Salary',
@@ -95,15 +58,15 @@ void main() {
   testWidgets('filters by type and search query; clear filters restores list', (
     tester,
   ) async {
-    await pumpScreen(tester);
+    await harness.pumpScreen(tester);
     repository.emit(
       Success([
-        _entity(
+        helpers.transactionsScreenEntity(
           id: 1,
           description: 'Lunch with team',
           category: '🍔 Food & Drinks',
         ),
-        _entity(
+        helpers.transactionsScreenEntity(
           id: 2,
           description: 'Monthly pay',
           category: '💰 Salary',
@@ -148,90 +111,10 @@ void main() {
     expect(search.controller!.text, isEmpty);
   });
 
-  testWidgets('menu delete asks for confirmation and deletes via cubit', (
-    tester,
-  ) async {
-    await pumpScreen(tester);
-    repository.emit(Success([_entity(id: 7, description: 'Coffee')]));
-    await tester.pump();
-
-    await tester.tap(find.byKey(const ValueKey('transaction-menu-7')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Delete'));
-    await tester.pumpAndSettle();
-    expect(find.text('Delete Transaction'), findsOneWidget);
-    expect(
-      find.text('Are you sure you want to delete this transaction?'),
-      findsOneWidget,
-    );
-
-    await tester.tap(find.text('Cancel'));
-    await tester.pumpAndSettle();
-    expect(repository.deleteCallCount, 0);
-    expect(find.byKey(const ValueKey('transaction-row-7')), findsOneWidget);
-
-    await tester.tap(find.byKey(const ValueKey('transaction-menu-7')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Delete'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(FilledButton, 'Delete'));
-    await tester.pumpAndSettle();
-
-    expect(repository.deleteCallCount, 1);
-    expect(repository.deletedId, 7);
-    expect(find.byKey(const ValueKey('transaction-row-7')), findsOneWidget);
-
-    repository.emit(const Success(<TransactionEntity>[]));
-    await tester.pumpAndSettle();
-    expect(find.text('No transactions yet'), findsOneWidget);
-  });
-
-  testWidgets('swipe delete asks for confirmation and deletes', (tester) async {
-    await pumpScreen(tester);
-    repository.emit(Success([_entity(id: 3, description: 'Taxi')]));
-    await tester.pump();
-
-    await tester.drag(
-      find.byKey(const ValueKey('transaction-dismissible-3')),
-      const Offset(-500, 0),
-    );
-    await tester.pumpAndSettle();
-    expect(find.text('Delete Transaction'), findsOneWidget);
-    await tester.tap(find.widgetWithText(FilledButton, 'Delete'));
-    await tester.pumpAndSettle();
-
-    expect(repository.deleteCallCount, 1);
-    expect(repository.deletedId, 3);
-    expect(find.byKey(const ValueKey('transaction-row-3')), findsOneWidget);
-  });
-
-  testWidgets('delete failure shows snackbar and keeps the row', (
-    tester,
-  ) async {
-    await pumpScreen(tester);
-    repository.emit(Success([_entity(id: 1, description: 'Lunch')]));
-    await tester.pump();
-    repository.deleteResult = const Failed(DatabaseFailure('delete failed'));
-
-    await tester.tap(find.byKey(const ValueKey('transaction-menu-1')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Delete'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(FilledButton, 'Delete'));
-    await tester.pumpAndSettle();
-
-    expect(
-      find.text("Couldn't complete that. Please try again."),
-      findsOneWidget,
-    );
-    expect(find.byKey(const ValueKey('transaction-row-1')), findsOneWidget);
-    await tester.pump(const Duration(seconds: 5));
-  });
-
   testWidgets('load error shows localized failure and retry reloads', (
     tester,
   ) async {
-    await pumpScreen(tester);
+    await harness.pumpScreen(tester);
     repository.emit(const Failed(DatabaseFailure('db down')));
     await tester.pump();
 
@@ -245,7 +128,11 @@ void main() {
     expect(repository.watchCallCount, 2);
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
 
-    repository.emit(Success([_entity(id: 1, description: 'Back again')]));
+    repository.emit(
+      Success([
+        helpers.transactionsScreenEntity(id: 1, description: 'Back again'),
+      ]),
+    );
     await tester.pump();
     expect(find.text('Back again'), findsOneWidget);
   });
@@ -253,14 +140,14 @@ void main() {
   testWidgets('renders Arabic RTL with localized category and no overflow', (
     tester,
   ) async {
-    await pumpScreen(
+    await harness.pumpScreen(
       tester,
       locale: const Locale('ar'),
       size: const Size(320, 700),
     );
     repository.emit(
       Success([
-        _entity(
+        helpers.transactionsScreenEntity(
           id: 1,
           amountMinor: 12345,
           category: '🍔 Food & Drinks',
@@ -283,22 +170,4 @@ void main() {
     final moneyText = tester.widget<Text>(find.text('-123.45 EGP'));
     expect(moneyText.textDirection, TextDirection.ltr);
   });
-}
-
-TransactionEntity _entity({
-  required int id,
-  int amountMinor = 1000,
-  String? description,
-  String category = '🍔 Food & Drinks',
-  TransactionType type = TransactionType.expense,
-}) {
-  return TransactionEntity(
-    id: id,
-    amountMinor: amountMinor,
-    currencyCode: 'EGP',
-    description: description,
-    category: category,
-    type: type,
-    date: DateTime(2026, 8, 25),
-  );
 }

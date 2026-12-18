@@ -8,6 +8,7 @@ import 'package:masroofy/features/transactions/domain/entities/transaction_entit
 import 'package:masroofy/features/transactions/presentation/pages/add_transaction_screen.dart';
 
 import '../../../../helpers/dashboard_screen_test_helpers.dart' as helpers;
+import '../../../../helpers/fake_transaction_repository.dart';
 
 void main() {
   late helpers.DashboardScreenHarness harness;
