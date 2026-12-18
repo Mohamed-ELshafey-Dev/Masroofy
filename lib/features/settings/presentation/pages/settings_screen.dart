@@ -5,6 +5,8 @@ import '../../../../core/utils/constants.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../cubit/settings_cubit.dart';
 import '../cubit/settings_state.dart';
+import '../widgets/selection_dialog.dart';
+import '../widgets/settings_list.dart';
 
 /// Preferences screen: theme mode, language, and active currency.
 ///
@@ -34,34 +36,15 @@ class SettingsScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: Text(l10n.settings)),
       body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsetsDirectional.fromSTEB(20, 16, 20, 24),
-          children: [
-            _SettingsRow(
-              key: const ValueKey('settings-theme'),
-              icon: Icons.brightness_6_outlined,
-              title: l10n.theme,
-              value: themeLabel,
-              onTap: () => _pickTheme(context, cubit, state.themeMode),
-            ),
-            const SizedBox(height: 12),
-            _SettingsRow(
-              key: const ValueKey('settings-language'),
-              icon: Icons.language_outlined,
-              title: l10n.language,
-              value: languageLabel,
-              onTap: () => _pickLanguage(context, cubit, state.locale),
-            ),
-            const SizedBox(height: 12),
-            _SettingsRow(
-              key: const ValueKey('settings-currency'),
-              icon: Icons.payments_outlined,
-              title: l10n.currency,
-              value: state.currencyCode,
-              helper: l10n.currencyHelper,
-              onTap: () => _pickCurrency(context, cubit, state.currencyCode),
-            ),
-          ],
+        child: SettingsList(
+          themeLabel: themeLabel,
+          languageLabel: languageLabel,
+          currencyCode: state.currencyCode,
+          currencyHelper: l10n.currencyHelper,
+          onThemeTap: () => _pickTheme(context, cubit, state.themeMode),
+          onLanguageTap: () => _pickLanguage(context, cubit, state.locale),
+          onCurrencyTap: () =>
+              _pickCurrency(context, cubit, state.currencyCode),
         ),
       ),
     );
@@ -73,18 +56,18 @@ class SettingsScreen extends StatelessWidget {
     ThemeMode current,
   ) async {
     final l10n = AppLocalizations.of(context)!;
-    final options = <_Option<ThemeMode>>[
-      _Option(
+    final options = <Option<ThemeMode>>[
+      Option(
         key: 'settings-theme-system',
         label: l10n.themeSystem,
         value: ThemeMode.system,
       ),
-      _Option(
+      Option(
         key: 'settings-theme-light',
         label: l10n.themeLight,
         value: ThemeMode.light,
       ),
-      _Option(
+      Option(
         key: 'settings-theme-dark',
         label: l10n.themeDark,
         value: ThemeMode.dark,
@@ -92,7 +75,7 @@ class SettingsScreen extends StatelessWidget {
     ];
     final selectedValue = await showDialog<ThemeMode>(
       context: context,
-      builder: (dialogContext) => _SelectionDialog<ThemeMode>(
+      builder: (dialogContext) => SelectionDialog<ThemeMode>(
         title: l10n.theme,
         options: options,
         selected: current,
@@ -113,26 +96,22 @@ class SettingsScreen extends StatelessWidget {
       'ar' => 2,
       _ => 0,
     };
-    final options = <_Option<int>>[
-      _Option(
+    final options = <Option<int>>[
+      Option(
         key: 'settings-language-device',
         label: l10n.followDevice,
         value: 0,
       ),
-      _Option(
+      Option(
         key: 'settings-language-en',
         label: l10n.languageEnglish,
         value: 1,
       ),
-      _Option(
-        key: 'settings-language-ar',
-        label: l10n.languageArabic,
-        value: 2,
-      ),
+      Option(key: 'settings-language-ar', label: l10n.languageArabic, value: 2),
     ];
     final selectedIndex = await showDialog<int>(
       context: context,
-      builder: (dialogContext) => _SelectionDialog<int>(
+      builder: (dialogContext) => SelectionDialog<int>(
         title: l10n.language,
         options: options,
         selected: currentIndex,
@@ -153,17 +132,13 @@ class SettingsScreen extends StatelessWidget {
     String current,
   ) async {
     final l10n = AppLocalizations.of(context)!;
-    final options = <_Option<String>>[
+    final options = <Option<String>>[
       for (final code in AppConstants.supportedCurrencies)
-        _Option(
-          key: 'settings-currency-$code',
-          label: code,
-          value: code,
-        ),
+        Option(key: 'settings-currency-$code', label: code, value: code),
     ];
     final selectedValue = await showDialog<String>(
       context: context,
-      builder: (dialogContext) => _SelectionDialog<String>(
+      builder: (dialogContext) => SelectionDialog<String>(
         title: l10n.currency,
         options: options,
         selected: current,
@@ -171,182 +146,5 @@ class SettingsScreen extends StatelessWidget {
     );
     if (selectedValue == null) return;
     cubit.setCurrencyCode(selectedValue);
-  }
-}
-
-class _SettingsRow extends StatelessWidget {
-  final IconData icon;
-  final String title;
-  final String value;
-  final String? helper;
-  final VoidCallback onTap;
-
-  const _SettingsRow({
-    super.key,
-    required this.icon,
-    required this.title,
-    required this.value,
-    this.helper,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-    return Material(
-      color: scheme.surfaceContainer,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(18),
-        side: BorderSide(color: scheme.outlineVariant),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 56),
-          child: Padding(
-            padding: const EdgeInsetsDirectional.symmetric(
-              horizontal: 16,
-              vertical: 14,
-            ),
-            child: Row(
-              children: [
-                Icon(icon, size: 22, color: scheme.onSurfaceVariant),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        title,
-                        style: theme.textTheme.bodyLarge?.copyWith(
-                          color: scheme.onSurface,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        value,
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          color: scheme.onSurfaceVariant,
-                        ),
-                      ),
-                      if (helper != null) ...[
-                        const SizedBox(height: 6),
-                        Text(
-                          helper!,
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: scheme.onSurfaceVariant,
-                          ),
-                        ),
-                      ],
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Icon(
-                  Icons.expand_more,
-                  size: 20,
-                  color: scheme.onSurfaceVariant,
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _Option<T> {
-  final String key;
-  final String label;
-  final T value;
-
-  const _Option({
-    required this.key,
-    required this.label,
-    required this.value,
-  });
-}
-
-class _SelectionDialog<T> extends StatelessWidget {
-  final String title;
-  final List<_Option<T>> options;
-  final T selected;
-
-  const _SelectionDialog({
-    required this.title,
-    required this.options,
-    required this.selected,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-    final l10n = AppLocalizations.of(context)!;
-    return AlertDialog(
-      title: Text(title),
-      contentPadding: const EdgeInsetsDirectional.fromSTEB(8, 12, 8, 0),
-      content: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            for (final option in options)
-              Material(
-                type: MaterialType.transparency,
-                child: InkWell(
-                  key: ValueKey(option.key),
-                  onTap: () => Navigator.of(context).pop(option.value),
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(minHeight: 48),
-                    child: Padding(
-                      padding: const EdgeInsetsDirectional.symmetric(
-                        horizontal: 16,
-                        vertical: 10,
-                      ),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: Text(
-                              option.label,
-                              style: theme.textTheme.bodyLarge?.copyWith(
-                                color: option.value == selected
-                                    ? scheme.primary
-                                    : scheme.onSurface,
-                                fontWeight: option.value == selected
-                                    ? FontWeight.w600
-                                    : FontWeight.w400,
-                              ),
-                            ),
-                          ),
-                          if (option.value == selected) ...[
-                            const SizedBox(width: 8),
-                            Icon(
-                              Icons.check,
-                              size: 20,
-                              color: scheme.primary,
-                            ),
-                          ],
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-          ],
-        ),
-      ),
-      actions: [
-        TextButton(
-          key: const ValueKey('settings-dialog-cancel'),
-          onPressed: () => Navigator.of(context).pop(),
-          child: Text(l10n.cancel),
-        ),
-      ],
-    );
   }
 }
