@@ -5,7 +5,8 @@ import 'package:masroofy/core/error/failure.dart';
 import 'package:masroofy/core/error/result.dart';
 import 'package:masroofy/features/transactions/data/repositories/transaction_repository_impl.dart';
 
-import '../../../../helpers/transaction_repository_test_helpers.dart' as helpers;
+import '../../../../helpers/transaction_repository_test_helpers.dart'
+    as helpers;
 
 void main() {
   late AppDatabase db;
@@ -26,7 +27,9 @@ void main() {
         helpers.repositoryTestEntity(id: null),
       )) {
         Success(:final data) => data,
-        Failed(:final failure) => fail('unexpected failure: ${failure.message}'),
+        Failed(:final failure) => fail(
+          'unexpected failure: ${failure.message}',
+        ),
       };
       await db
           .into(db.transactions)
@@ -56,7 +59,9 @@ void main() {
         helpers.repositoryTestEntity(id: null),
       )) {
         Success(:final data) => data,
-        Failed(:final failure) => fail('unexpected failure: ${failure.message}'),
+        Failed(:final failure) => fail(
+          'unexpected failure: ${failure.message}',
+        ),
       };
       await db
           .into(db.transactions)

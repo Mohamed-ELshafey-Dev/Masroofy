@@ -7,7 +7,8 @@ import 'package:masroofy/core/utils/transaction_type.dart';
 import 'package:masroofy/features/transactions/data/repositories/transaction_repository_impl.dart';
 import 'package:masroofy/features/transactions/domain/entities/transaction_entity.dart';
 
-import '../../../../helpers/transaction_repository_test_helpers.dart' as helpers;
+import '../../../../helpers/transaction_repository_test_helpers.dart'
+    as helpers;
 
 void main() {
   late AppDatabase db;
@@ -164,10 +165,10 @@ void main() {
 
       final before = await repository.watchTransactions().first;
       final ids = switch (before) {
-        Success(:final data) =>
-          data.map((t) => t.id).whereType<int>().toList(),
-        Failed(:final failure) =>
-          fail('unexpected failure: ${failure.message}'),
+        Success(:final data) => data.map((t) => t.id).whereType<int>().toList(),
+        Failed(:final failure) => fail(
+          'unexpected failure: ${failure.message}',
+        ),
       };
       expect(ids, hasLength(2));
 
