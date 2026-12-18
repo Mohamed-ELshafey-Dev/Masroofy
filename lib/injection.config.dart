@@ -14,6 +14,9 @@ import 'package:get_it/get_it.dart' as _i174;
 import 'package:injectable/injectable.dart' as _i526;
 
 import 'core/database/app_database.dart' as _i111;
+import 'features/dashboard/domain/usecases/get_dashboard_summary_usecase.dart'
+    as _i894;
+import 'features/dashboard/presentation/cubit/dashboard_cubit.dart' as _i676;
 import 'features/settings/presentation/cubit/settings_cubit.dart' as _i837;
 import 'features/transactions/data/repositories/transaction_repository_impl.dart'
     as _i298;
@@ -39,6 +42,9 @@ _i174.GetIt init(
   _i526.EnvironmentFilter? environmentFilter,
 }) {
   final gh = _i526.GetItHelper(getIt, environment, environmentFilter);
+  gh.factory<_i894.GetDashboardSummaryUseCase>(
+    () => const _i894.GetDashboardSummaryUseCase(),
+  );
   gh.factory<_i837.SettingsCubit>(() => _i837.SettingsCubit());
   gh.factory<_i634.FilterTransactionsUseCase>(
     () => const _i634.FilterTransactionsUseCase(),
@@ -64,6 +70,12 @@ _i174.GetIt init(
       gh<_i474.WatchTransactionsUseCase>(),
       gh<_i721.DeleteTransactionUseCase>(),
       gh<_i634.FilterTransactionsUseCase>(),
+    ),
+  );
+  gh.factory<_i676.DashboardCubit>(
+    () => _i676.DashboardCubit(
+      gh<_i474.WatchTransactionsUseCase>(),
+      gh<_i894.GetDashboardSummaryUseCase>(),
     ),
   );
   return getIt;

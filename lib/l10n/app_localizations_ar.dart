@@ -42,6 +42,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get totalExpense => 'إجمالي المصروفات';
 
   @override
+  String get recentTransactions => 'أحدث المعاملات';
+
+  @override
   String get noTransactions => 'لا توجد معاملات بعد';
 
   @override

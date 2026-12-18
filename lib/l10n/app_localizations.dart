@@ -164,6 +164,12 @@ abstract class AppLocalizations {
   /// **'Total Expense'**
   String get totalExpense;
 
+  /// Heading above the most recent transactions on the dashboard
+  ///
+  /// In en, this message translates to:
+  /// **'Recent Transactions'**
+  String get recentTransactions;
+
   /// Empty state message when no transactions exist
   ///
   /// In en, this message translates to:

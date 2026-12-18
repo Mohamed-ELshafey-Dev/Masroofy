@@ -34,6 +34,9 @@
   "totalExpense": "Total Expense",
   "@totalExpense": { "description": "Label for total expense summary" },
 
+  "recentTransactions": "Recent Transactions",
+  "@recentTransactions": { "description": "Heading above the most recent transactions on the dashboard" },
+
   "noTransactions": "No transactions yet",
   "@noTransactions": { "description": "Empty state message when no transactions exist" },
 

@@ -13,6 +13,7 @@
   "balance": "الرصيد",
   "totalIncome": "إجمالي الدخل",
   "totalExpense": "إجمالي المصروفات",
+  "recentTransactions": "أحدث المعاملات",
 
   "noTransactions": "لا توجد معاملات بعد",
   "addTransaction": "إضافة معاملة",

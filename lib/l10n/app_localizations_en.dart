@@ -42,6 +42,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get totalExpense => 'Total Expense';
 
   @override
+  String get recentTransactions => 'Recent Transactions';
+
+  @override
   String get noTransactions => 'No transactions yet';
 
   @override

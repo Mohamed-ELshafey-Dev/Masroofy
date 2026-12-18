@@ -2,18 +2,30 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hydrated_bloc/hydrated_bloc.dart';
+import 'package:masroofy/core/error/result.dart';
 import 'package:masroofy/features/settings/presentation/cubit/settings_cubit.dart';
+import 'package:masroofy/features/transactions/domain/entities/transaction_entity.dart';
 import 'package:masroofy/main.dart';
 
 import 'helpers/fake_hydrated_storage.dart';
+import 'helpers/fake_transaction_repository.dart';
+import 'helpers/test_di.dart';
 
 void main() {
+  late FakeTransactionRepository repository;
+
   setUp(() {
     HydratedBloc.storage = FakeHydratedStorage();
+    repository = FakeTransactionRepository(
+      initialWatchEvents: [const Success(<TransactionEntity>[])],
+    );
+    addTearDown(repository.dispose);
+    configureTestDependencies(repository: repository);
   });
 
   tearDown(() {
     HydratedBloc.storage = null;
+    resetTestDependencies();
   });
 
   testWidgets('MasroofyApp follows SettingsCubit locale and theme at runtime', (

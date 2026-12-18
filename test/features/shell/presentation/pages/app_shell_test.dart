@@ -20,7 +20,9 @@ void main() {
 
   setUp(() {
     HydratedBloc.storage = FakeHydratedStorage();
-    repository = FakeTransactionRepository();
+    repository = FakeTransactionRepository(
+      initialWatchEvents: [const Success(<TransactionEntity>[])],
+    );
     addTearDown(repository.dispose);
     configureTestDependencies(repository: repository);
   });
@@ -88,7 +90,7 @@ void main() {
   testWidgets('switches tabs and updates selection semantics', (tester) async {
     await pumpShell(tester);
 
-    expect(find.text('Coming soon'), findsOneWidget);
+    expect(find.text('No transactions yet'), findsOneWidget);
     expect(find.text('Analytics'), findsOneWidget); // tab label only
     expect(
       tester.getSemantics(find.byKey(const ValueKey('shell-tab-0'))),
