@@ -1,0 +1,41 @@
+import 'package:flutter/material.dart';
+
+import '../../../../core/error/failure.dart';
+import '../../../../core/localization/failure_localizer.dart';
+import '../../../../l10n/app_localizations.dart';
+
+/// Error state with localized failure text and retry action.
+class ErrorState extends StatelessWidget {
+  final Failure failure;
+  final VoidCallback onRetry;
+
+  const ErrorState({super.key, required this.failure, required this.onRetry});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final l10n = AppLocalizations.of(context)!;
+    return Center(
+      child: Padding(
+        padding: const EdgeInsetsDirectional.symmetric(horizontal: 32),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.error_outline, size: 48, color: scheme.onSurfaceVariant),
+            const SizedBox(height: 12),
+            Text(
+              failure.localized(l10n),
+              textAlign: TextAlign.center,
+              style: theme.textTheme.bodyLarge?.copyWith(
+                color: scheme.onSurface,
+              ),
+            ),
+            const SizedBox(height: 16),
+            OutlinedButton(onPressed: onRetry, child: Text(l10n.retry)),
+          ],
+        ),
+      ),
+    );
+  }
+}
