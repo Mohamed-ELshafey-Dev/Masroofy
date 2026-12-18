@@ -8,6 +8,7 @@ import 'package:masroofy/features/dashboard/presentation/cubit/dashboard_state.d
 import 'package:masroofy/features/transactions/domain/entities/transaction_entity.dart';
 
 import '../../../../helpers/dashboard_cubit_test_helpers.dart' as helpers;
+import '../../../../helpers/fake_transaction_repository.dart';
 
 void main() {
   late helpers.DashboardCubitHarness harness;
