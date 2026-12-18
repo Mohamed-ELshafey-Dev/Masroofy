@@ -3,7 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:masroofy/core/utils/transaction_type.dart';
 import 'package:masroofy/features/transactions/presentation/pages/add_transaction_screen.dart';
 
-import '../../../../helpers/add_transaction_screen_test_helpers.dart' as helpers;
+import '../../../../helpers/add_transaction_screen_test_helpers.dart'
+    as helpers;
 
 void main() {
   late helpers.AddTransactionScreenHarness harness;
@@ -18,7 +19,10 @@ void main() {
     await harness.pumpScreen(tester);
 
     expect(find.text('Add Transaction'), findsOneWidget);
-    expect(find.byKey(const ValueKey('add-transaction-amount')), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('add-transaction-amount')),
+      findsOneWidget,
+    );
     expect(
       find.byKey(const ValueKey('add-transaction-description')),
       findsOneWidget,
@@ -86,8 +90,14 @@ void main() {
       find.byKey(const ValueKey('add-transaction-amount')),
       '12.345',
     );
-    await harness.tapVisible(tester, find.byKey(const ValueKey('add-type-income')));
-    await harness.tapVisible(tester, find.byKey(const ValueKey('add-category-8')));
+    await harness.tapVisible(
+      tester,
+      find.byKey(const ValueKey('add-type-income')),
+    );
+    await harness.tapVisible(
+      tester,
+      find.byKey(const ValueKey('add-category-8')),
+    );
     await harness.tapVisible(
       tester,
       find.byKey(const ValueKey('add-transaction-save')),
@@ -144,7 +154,10 @@ void main() {
       find.byKey(const ValueKey('add-transaction-amount')),
       '١٢٣٫٤٥',
     );
-    await harness.tapVisible(tester, find.byKey(const ValueKey('add-category-8')));
+    await harness.tapVisible(
+      tester,
+      find.byKey(const ValueKey('add-category-8')),
+    );
     await harness.tapVisible(
       tester,
       find.byKey(const ValueKey('add-transaction-save')),

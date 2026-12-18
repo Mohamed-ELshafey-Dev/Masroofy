@@ -5,7 +5,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:masroofy/core/error/failure.dart';
 import 'package:masroofy/core/error/result.dart';
 
-import '../../../../helpers/add_transaction_screen_test_helpers.dart' as helpers;
+import '../../../../helpers/add_transaction_screen_test_helpers.dart'
+    as helpers;
 
 void main() {
   late helpers.AddTransactionScreenHarness harness;
