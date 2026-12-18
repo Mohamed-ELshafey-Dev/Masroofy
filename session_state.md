@@ -3,8 +3,8 @@
 ## Where I Am
 
 - Phase: 2 — State management (Bloc/Cubit) complete
-- Current topic: Phase 2 closeout — Settings screen, cross-cutting tests, and docs
-- Last thing I did: committed C6 Settings screen, D1 cross-cutting en/ar RTL tests, and D2 docs; 157 tests green and `flutter analyze` clean
+- Current topic: Structural refactor — widget extraction, file-size splits, and docs
+- Last thing I did: extracted screen widgets into `presentation/widgets/`, split `app_theme.dart` under `core/theme/`, split oversized test files with shared helpers, and added file-size/widget rules; 157 tests green and `flutter analyze` clean
 
 ## What I Built So Far
 
@@ -26,10 +26,11 @@
 - [x] Design tokens aligned with DESIGN-apple.md (single accent, no red/green income vs expense, 44px+ targets, directional layouts)
 - [x] Test suite — 157 tests: unit, use-case, bloc_test, widget en/ar RTL, in-memory repository, DI-backed app flow
 - [x] GitHub Actions CI workflow (analyze + test)
+- [x] Structural refactor — every custom widget in its own file under `presentation/widgets/` (shared ones in `core/widgets/`), `AppTheme` split into token/light/dark/builder/text-theme files under `core/theme/`, oversized test files split with helpers in `test/helpers/`; all hand-written `lib/` files ≤162 lines and all test files ≤236 lines; 157 tests unchanged
 
 ## Current File I'm Working On
 
-None — Phase 2 is closed and committed.
+None — refactor is committed and the tree is green.
 
 ## My Last Question
 
@@ -43,4 +44,4 @@ Standing instruction: never push to git — commit locally only; the owner pushe
 
 ## What I'm Trying to Do Right Now
 
-Phase 2 is complete: 157/157 tests green, `flutter analyze` clean, docs updated. Next is Phase 3 (categories table, budgets, migrations) or the Analytics screen when the owner decides; receipt scan remains postponed and voice input is post-V1.
+Refactor is complete: 157/157 tests green, `flutter analyze` clean, docs updated. Next is Phase 3 (categories table, budgets, migrations) or the Analytics screen when the owner decides; receipt scan remains postponed and voice input is post-V1.
