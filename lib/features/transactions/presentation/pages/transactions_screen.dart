@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../../core/localization/failure_localizer.dart';
 import '../../../../core/utils/transaction_type.dart';
 import '../../../../injection.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -12,8 +11,9 @@ import '../widgets/delete_transaction_dialog.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/error_state.dart';
 import '../widgets/filtered_empty_state.dart';
-import '../widgets/transaction_filter_header.dart';
 import '../widgets/transaction_list.dart';
+import '../widgets/transactions_failure_listener.dart';
+import '../widgets/transactions_filtered_body.dart';
 
 /// Transactions list with search, type filter chips, swipe/menu delete, and
 /// separate loading/empty/filtered-empty/error states.
@@ -90,28 +90,22 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
     await _cubit.delete(id);
   }
 
+  Widget _buildFiltered(Widget body) {
+    return TransactionsFilteredBody(
+      searchController: _searchController,
+      selectedType: _cubit.filter.type,
+      onQueryChanged: _onQueryChanged,
+      onSelectType: _selectType,
+      child: body,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     return BlocProvider.value(
       value: _cubit,
-      child: BlocListener<TransactionsCubit, TransactionsState>(
-        listenWhen: (previous, current) =>
-            (current is TransactionsActionFailed ||
-                current is TransactionsFilteredActionFailed) &&
-            previous != current,
-        listener: (context, state) {
-          final failure = switch (state) {
-            TransactionsActionFailed(:final failure) => failure,
-            TransactionsFilteredActionFailed(:final failure) => failure,
-            _ => null,
-          };
-          if (failure == null) return;
-          final loc = AppLocalizations.of(context)!;
-          ScaffoldMessenger.of(context)
-            ..hideCurrentSnackBar()
-            ..showSnackBar(SnackBar(content: Text(failure.localized(loc))));
-        },
+      child: TransactionsFailureListener(
         child: Scaffold(
           appBar: AppBar(title: Text(l10n.transactions)),
           body: BlocBuilder<TransactionsCubit, TransactionsState>(
@@ -120,20 +114,16 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                 child: CircularProgressIndicator(),
               ),
               TransactionsEmpty() => const EmptyState(),
-              TransactionsFilteredEmpty() => _buildFilteredBody(
-                context,
+              TransactionsFilteredEmpty() => _buildFiltered(
                 FilteredEmptyState(onClearFilters: _clearFilters),
               ),
-              TransactionsActionFailed(:final transactions) =>
-                _buildFilteredBody(
-                  context,
-                  TransactionList(
-                    transactions: transactions,
-                    onDeleteRequested: _requestDelete,
-                  ),
+              TransactionsActionFailed(:final transactions) => _buildFiltered(
+                TransactionList(
+                  transactions: transactions,
+                  onDeleteRequested: _requestDelete,
                 ),
-              TransactionsLoaded(:final transactions) => _buildFilteredBody(
-                context,
+              ),
+              TransactionsLoaded(:final transactions) => _buildFiltered(
                 TransactionList(
                   transactions: transactions,
                   onDeleteRequested: _requestDelete,
@@ -147,20 +137,6 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
           ),
         ),
       ),
-    );
-  }
-
-  Widget _buildFilteredBody(BuildContext context, Widget body) {
-    return Column(
-      children: [
-        TransactionFilterHeader(
-          controller: _searchController,
-          selectedType: _cubit.filter.type,
-          onQueryChanged: _onQueryChanged,
-          onSelectType: _selectType,
-        ),
-        Expanded(child: body),
-      ],
     );
   }
 }

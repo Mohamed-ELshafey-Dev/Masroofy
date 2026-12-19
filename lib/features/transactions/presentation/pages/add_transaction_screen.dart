@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../../core/error/failure.dart';
-import '../../../../core/localization/failure_localizer.dart';
 import '../../../../core/utils/constants.dart';
 import '../../../../core/utils/money_parser.dart';
 import '../../../../core/utils/transaction_type.dart';
@@ -12,8 +10,8 @@ import '../../../settings/presentation/cubit/settings_cubit.dart';
 import '../../../settings/presentation/cubit/settings_state.dart';
 import '../../domain/entities/transaction_entity.dart';
 import '../cubit/add_transaction_cubit.dart';
-import '../cubit/add_transaction_state.dart';
-import '../widgets/transaction_form.dart';
+import '../widgets/add_transaction_form_body.dart';
+import '../widgets/add_transaction_success_listener.dart';
 
 /// Manual transaction entry form opened from the shell's Quick Add tab.
 class AddTransactionScreen extends StatefulWidget {
@@ -106,56 +104,22 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
     };
     return BlocProvider.value(
       value: _cubit,
-      child: BlocListener<AddTransactionCubit, AddTransactionState>(
-        listenWhen: (previous, current) =>
-            current is AddTransactionSuccess &&
-            previous is! AddTransactionSuccess,
-        listener: (context, state) {
-          final loc = AppLocalizations.of(context)!;
-          final messenger = ScaffoldMessenger.of(context);
-          if (Navigator.of(context).canPop()) {
-            Navigator.of(context).pop(true);
-          }
-          messenger.showSnackBar(SnackBar(content: Text(loc.transactionSaved)));
-        },
+      child: AddTransactionSuccessListener(
         child: Scaffold(
           appBar: AppBar(title: Text(l10n.addTransaction)),
           body: SafeArea(
-            child: BlocBuilder<AddTransactionCubit, AddTransactionState>(
-              builder: (context, state) {
-                final failure = switch (state) {
-                  AddTransactionFailure(:final failure) => failure,
-                  AddTransactionEditing() ||
-                  AddTransactionSubmitting() ||
-                  AddTransactionSuccess() => null,
-                };
-                final submitting = state is AddTransactionSubmitting;
-                final amountError =
-                    failure is ValidationFailure &&
-                        (failure.code == ValidationCode.amountNotPositive ||
-                            failure.code == ValidationCode.amountInvalid)
-                    ? failure.localized(l10n)
-                    : null;
-                final formError = failure != null && amountError == null
-                    ? failure.localized(l10n)
-                    : null;
-                return TransactionForm(
-                  amountController: _amountController,
-                  descriptionController: _descriptionController,
-                  currencyCode: currencyCode,
-                  selectedType: _type,
-                  selectedCategory: _category,
-                  date: _date,
-                  amountError: amountError,
-                  formError: formError,
-                  submitting: submitting,
-                  onTypeChanged: (type) => setState(() => _type = type),
-                  onCategoryChanged: (category) =>
-                      setState(() => _category = category),
-                  onDateTap: _pickDate,
-                  onSubmit: _submit,
-                );
-              },
+            child: AddTransactionFormBody(
+              amountController: _amountController,
+              descriptionController: _descriptionController,
+              currencyCode: currencyCode,
+              selectedType: _type,
+              selectedCategory: _category,
+              date: _date,
+              onTypeChanged: (type) => setState(() => _type = type),
+              onCategoryChanged: (category) =>
+                  setState(() => _category = category),
+              onDateTap: _pickDate,
+              onSubmit: _submit,
             ),
           ),
         ),
