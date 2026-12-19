@@ -191,6 +191,7 @@ locales fall back to Arabic (RTL-first).
 | `category` is free text; roadmap wants `CategoriesTable` + FK + `BudgetsTable` | 3 |
 | No `MigrationStrategy`; `schemaVersion` is 1 and nothing has shipped yet | 3 |
 | No Android permissions yet (`INTERNET`, `CAMERA`, `RECORD_AUDIO`); iOS usage descriptions missing | 4 |
+| iOS backup exclusion (`NSURLIsExcludedFromBackupKey` on the database file) before any iOS release | iOS release |
 | `pubspec.yaml` description is still the Flutter placeholder | 8 |
 
 ---
