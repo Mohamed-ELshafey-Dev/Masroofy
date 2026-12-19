@@ -3,7 +3,7 @@
 Working agreements for AI agents (and humans) touching this repository.
 Read this before editing anything.
 
-> Last verified against the repo at commit `bad1c0f`. If the code and this file
+> Last verified against the repo at commit `67b9123`. If the code and this file
 > disagree, the code wins — then fix this file in the same PR.
 
 ---
@@ -192,7 +192,18 @@ locales fall back to Arabic (RTL-first).
 | No `MigrationStrategy`; `schemaVersion` is 1 and nothing has shipped yet | 3 |
 | No Android permissions yet (`INTERNET`, `CAMERA`, `RECORD_AUDIO`); iOS usage descriptions missing | 4 |
 | iOS backup exclusion (`NSURLIsExcludedFromBackupKey` on the database file) before any iOS release | iOS release |
+| Committed HEAD still signs release builds with the DEBUG key and still uses applicationId com.masroofy.masroofy (TODO). Unfinished, uncommitted signing work exists in the working tree. Both must be finished, reviewed and committed before any build is distributed or uploaded. Owner deferred this deliberately. | Release |
 | `pubspec.yaml` description is still the Flutter placeholder | 8 |
+
+---
+
+## Phase 4 constraints
+
+- (a) No API key shipped inside the app — use Firebase AI Logic with App Check.
+- (b) The free Gemini tier may use submitted content to improve Google products, so
+  money data needs an explicit consent screen first.
+- (c) Update the README privacy wording ("no cloud") before any AI feature ships.
+- (d) Check the age policy for a youth-oriented app.
 
 ---
 

@@ -120,7 +120,7 @@ flutter analyze
 - [x] DI with get_it + injectable
 - [x] Localization setup (Arabic + English)
 - [x] Core scaffolding (error types, theme, constants)
-- [x] Use Cases (transactions feature) — get, add, delete
+- [x] Use Cases — add, delete, watch and filter transactions; dashboard summary
 - [x] Bloc/Cubit state management
 - [x] Dashboard screen (active-currency totals + recent transactions)
 - [ ] Quick Add screen (chat-style input — manual entry form exists)
