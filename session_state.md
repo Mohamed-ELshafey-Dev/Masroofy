@@ -3,8 +3,8 @@
 ## Where I Am
 
 - Phase: 2 — State management (Bloc/Cubit) complete; review fixes and docs finished
-- Current topic: Review fixes — ambiguous comma parsing, AddTransactionInput submit refactor, delete failure from filtered-empty, Android backup disabled, unused dependency removed, screen refactor, and docs
-- Last thing I did: committed the ambiguous comma parser fix, the AddTransactionInput cubit/screen refactor, and docs; 172 tests green and `flutter analyze` clean. Release signing remains deliberately deferred by the owner; no signing work is present in this clone.
+- Current topic: Review fixes — note length cap, rejected amount paste feedback, ambiguous comma parsing, AddTransactionInput submit refactor, delete failure from filtered-empty, Android backup disabled, unused dependency removed, screen refactor, and docs
+- Last thing I did: committed the note length validation, amount paste rejection feedback, and docs; 190 tests green and `flutter analyze` clean.
 
 ## What I Built So Far
 
@@ -17,6 +17,8 @@
 - [x] Use cases — AddTransaction, DeleteTransaction, WatchTransactions, FilterTransactions, GetDashboardSummary
 - [x] Money utilities — CurrencyInfo, MoneyFormatter, MoneyParser with Arabic-Indic/Eastern Arabic digit and separator normalization; MoneyText forces LTR
 - [x] Strict amount parsing — rejects thousands separators, a comma followed by exactly 3 trailing digits (ambiguous on 3-decimal currencies, including Arabic-Indic digits), extra fraction digits, multiple separators, non-digits, empty input, and overflow (`ValidationCode.amountInvalid`, localized en/ar, inline error with glyph, amount input formatter filtering digits + `. , ٫`)
+- [x] Amount paste feedback — invisible/whitespace characters are stripped silently; other disallowed characters keep the previous value and show the inline amount error with its glyph, clearing on valid input; en/ar widget and formatter tests
+- [x] Note length validation — `AppConstants.maxDescriptionLength = 500`, checked in `AddTransactionUseCase` by Unicode code points after amount and category validation; localized en/ar message with the 500 limit; user text is never truncated; tests cover 500/501, 300 emoji, localizer, repository boundary, and en/ar inline error with glyph
 - [x] Bloc/Cubit state management — sealed Equatable states, Failure objects in error states, cubits map use case results to states; input parsing boundary documented in AGENT_INSTRUCTIONS
 - [x] TransactionsCubit — watches the stream, search/type filters, delete with confirmation, silent reload, delete failure keeps list visible including `TransactionsFilteredEmpty` via `TransactionsFilteredActionFailed`
 - [x] Transactions screen — loading/empty/loaded/filtered-empty/error states, reusable overflow-safe TransactionRow, AppChoiceChip, localized categories
@@ -28,13 +30,13 @@
 - [x] Android backup disabled for privacy — `allowBackup="false"`, `fullBackupContent` and `dataExtractionRules` XML exclude all backup and device transfer
 - [x] Unused `google_generative_ai` dependency removed; `pubspec.lock` refreshed
 - [x] Structural refactor — every custom widget in its own file under `presentation/widgets/` (shared ones in `core/widgets/`), `AppTheme` split under `core/theme/`, oversized tests split with helpers; both transactions screens under 150 lines (142 and 120)
-- [x] Test suite — 172 tests: unit, use-case, bloc_test, widget en/ar RTL, in-memory repository, DI-backed app flow
+- [x] Test suite — 190 tests: unit, use-case, bloc_test, widget en/ar RTL, in-memory repository, DI-backed app flow
 - [x] GitHub Actions CI workflow (analyze + test)
-- [ ] Release signing + applicationId finalized — intentionally deferred by the owner; no signing work is present in this clone; committed HEAD still signs release builds with the DEBUG key and uses applicationId `com.masroofy.masroofy`, and both must be finished, reviewed, and committed before any build is distributed or uploaded
+- [ ] Release signing + applicationId finalized — deliberately deferred by the owner; committed HEAD signs release builds with the DEBUG key and uses applicationId com.masroofy.masroofy; both must be finished before any build is distributed or uploaded
 
 ## Current File I'm Working On
 
-None — review fixes and docs are committed. No signing work is present in this clone; release signing remains deliberately deferred.
+None — review fixes and docs are committed.
 
 ## My Last Question
 
@@ -42,10 +44,10 @@ None — all Phase 2 and review decisions were answered by the owner.
 
 ## What I Was Told
 
-Backup policy: privacy over recovery — no cloud backup and no device-to-device transfer. Amount input allows no thousands separators and exactly one decimal separator. A comma followed by exactly 3 digits is always rejected as an ambiguous thousands separator. Release signing and applicationId are deliberately out of scope; committed HEAD still uses the DEBUG key and `com.masroofy.masroofy`, and both must be finished, reviewed, and committed before any build is distributed or uploaded. No signing work is present in this clone. The Phase 4 constraints (no shipped API key; explicit consent before money data reaches the free Gemini tier; update README privacy wording; check age policy) must be respected. Currency changes only affect new transactions and dashboard totals, never converting or relabeling existing amounts; dashboard totals include only the active currency while recent rows keep their own currency codes.
+Backup policy: privacy over recovery — no cloud backup and no device-to-device transfer. Amount input allows no thousands separators and exactly one decimal separator. A comma followed by exactly 3 digits is always rejected as an ambiguous thousands separator. Notes are never truncated on input; length is validated in Unicode code points against 500. The Phase 4 constraints (no shipped API key; explicit consent before money data reaches the free Gemini tier; update README privacy wording; check age policy) must be respected. Currency changes only affect new transactions and dashboard totals, never converting or relabeling existing amounts; dashboard totals include only the active currency while recent rows keep their own currency codes.
 
 Standing instruction: never push to git — commit locally only; the owner pushes when ready. Never create, generate, or commit a keystore, password, or any secret.
 
 ## What I'm Trying to Do Right Now
 
-Review fixes and docs are complete: 172/172 tests green, `flutter analyze` clean. Next is Phase 3 (categories table, budgets, migrations) or the Analytics screen when the owner decides; receipt scan remains postponed and voice input is post-V1. Release signing remains deliberately deferred by the owner, and no signing work is present in this clone.
+Review fixes and docs are complete: 190/190 tests green, `flutter analyze` clean. Next is Phase 3 (categories table, budgets, migrations) or the Analytics screen when the owner decides; receipt scan remains postponed and voice input is post-V1.
