@@ -128,6 +128,11 @@ class AppLocalizationsAr extends AppLocalizations {
   String get validationCategoryEmpty => 'لا يمكن أن تكون الفئة فارغة';
 
   @override
+  String validationDescriptionTooLong(int max) {
+    return 'يجب ألا تتجاوز الملاحظة $max حرفًا';
+  }
+
+  @override
   String get validationInvalidId => 'المعاملة غير صالحة';
 
   @override

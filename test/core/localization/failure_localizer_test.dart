@@ -15,6 +15,7 @@ void main() {
     ValidationFailure(sentinel, code: ValidationCode.amountNotPositive),
     ValidationFailure(sentinel, code: ValidationCode.amountInvalid),
     ValidationFailure(sentinel, code: ValidationCode.categoryEmpty),
+    ValidationFailure(sentinel, code: ValidationCode.descriptionTooLong),
     ValidationFailure(sentinel, code: ValidationCode.invalidId),
     DatabaseFailure(sentinel),
     UnexpectedFailure(sentinel),
@@ -52,6 +53,16 @@ void main() {
           .toList();
 
       expect(messages.toSet(), hasLength(ValidationCode.values.length));
+    });
+
+    test('includes the max note length in English and Arabic', () {
+      const failure = ValidationFailure(
+        sentinel,
+        code: ValidationCode.descriptionTooLong,
+      );
+
+      expect(failure.localized(en), contains('500'));
+      expect(failure.localized(ar), contains('500'));
     });
   });
 }

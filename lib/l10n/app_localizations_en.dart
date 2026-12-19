@@ -129,6 +129,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get validationCategoryEmpty => 'Category cannot be empty';
 
   @override
+  String validationDescriptionTooLong(int max) {
+    return 'Note must be at most $max characters';
+  }
+
+  @override
   String get validationInvalidId => 'Invalid transaction';
 
   @override

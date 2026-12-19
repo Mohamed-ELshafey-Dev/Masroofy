@@ -118,6 +118,9 @@
   "validationCategoryEmpty": "Category cannot be empty",
   "@validationCategoryEmpty": { "description": "Validation message when the transaction category is blank" },
 
+  "validationDescriptionTooLong": "Note must be at most {max} characters",
+  "@validationDescriptionTooLong": { "description": "Validation message when the transaction note exceeds the maximum length", "placeholders": { "max": { "type": "int" } } },
+
   "validationInvalidId": "Invalid transaction",
   "@validationInvalidId": { "description": "Validation message when a transaction id is zero or negative" },
 

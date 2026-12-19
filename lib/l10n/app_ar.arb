@@ -49,6 +49,7 @@
   "validationAmountNotPositive": "يجب أن يكون المبلغ أكبر من صفر",
   "validationAmountInvalid": "أدخل مبلغًا صحيحًا، مثل 1234.50 (من غير فاصل للآلاف)",
   "validationCategoryEmpty": "لا يمكن أن تكون الفئة فارغة",
+  "validationDescriptionTooLong": "يجب ألا تتجاوز الملاحظة {max} حرفًا",
   "validationInvalidId": "المعاملة غير صالحة",
 
   "comingSoon": "قريبًا",

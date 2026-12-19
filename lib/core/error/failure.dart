@@ -9,6 +9,9 @@ enum ValidationCode {
   /// The transaction category is blank.
   categoryEmpty,
 
+  /// The transaction description exceeds the supported length.
+  descriptionTooLong,
+
   /// The transaction id is zero or negative.
   invalidId,
 }

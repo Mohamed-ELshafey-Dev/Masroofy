@@ -332,6 +332,12 @@ abstract class AppLocalizations {
   /// **'Category cannot be empty'**
   String get validationCategoryEmpty;
 
+  /// Validation message when the transaction note exceeds the maximum length
+  ///
+  /// In en, this message translates to:
+  /// **'Note must be at most {max} characters'**
+  String validationDescriptionTooLong(int max);
+
   /// Validation message when a transaction id is zero or negative
   ///
   /// In en, this message translates to:

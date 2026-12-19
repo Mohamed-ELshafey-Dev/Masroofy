@@ -1,6 +1,7 @@
 import 'package:injectable/injectable.dart';
 import '../../../../core/error/failure.dart';
 import '../../../../core/error/result.dart';
+import '../../../../core/utils/constants.dart';
 import '../entities/transaction_entity.dart';
 import '../repositories/transaction_repository.dart';
 
@@ -27,6 +28,17 @@ class AddTransactionUseCase {
         ValidationFailure(
           'Category cannot be empty',
           code: ValidationCode.categoryEmpty,
+        ),
+      );
+    }
+
+    final description = transaction.description;
+    if (description != null &&
+        description.runes.length > AppConstants.maxDescriptionLength) {
+      return Failed(
+        ValidationFailure(
+          'Description is too long',
+          code: ValidationCode.descriptionTooLong,
         ),
       );
     }

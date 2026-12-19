@@ -1,5 +1,6 @@
 import '../../l10n/app_localizations.dart';
 import '../error/failure.dart';
+import '../utils/constants.dart';
 
 /// Maps a domain [Failure] to localized copy; never reads [Failure.message].
 extension FailureLocalizer on Failure {
@@ -8,6 +9,9 @@ extension FailureLocalizer on Failure {
       ValidationCode.amountNotPositive => l10n.validationAmountNotPositive,
       ValidationCode.amountInvalid => l10n.validationAmountInvalid,
       ValidationCode.categoryEmpty => l10n.validationCategoryEmpty,
+      ValidationCode.descriptionTooLong => l10n.validationDescriptionTooLong(
+        AppConstants.maxDescriptionLength,
+      ),
       ValidationCode.invalidId => l10n.validationInvalidId,
     },
     DatabaseFailure() => l10n.errorCouldNotComplete,

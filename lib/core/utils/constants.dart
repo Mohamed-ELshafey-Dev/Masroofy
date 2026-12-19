@@ -18,6 +18,10 @@ abstract final class AppConstants {
     'KWD', // Kuwaiti Dinar
   ];
 
+  /// Maximum note length in Unicode code points. Must equal the
+  /// `withLength(max: ...)` of `TransactionsTable.description`.
+  static const int maxDescriptionLength = 500;
+
   /// Default spending categories; users can customize later (premium).
   static const List<String> defaultCategories = [
     '🍔 Food & Drinks',
