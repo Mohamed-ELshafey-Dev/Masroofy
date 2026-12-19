@@ -6,24 +6,26 @@ import 'package:masroofy/core/error/failure.dart';
 import 'package:masroofy/core/error/result.dart';
 import 'package:masroofy/core/utils/transaction_type.dart';
 import 'package:masroofy/features/transactions/domain/entities/transaction_entity.dart';
-import 'package:masroofy/features/transactions/domain/usecases/add_transaction_usecase.dart';
 import 'package:masroofy/features/transactions/presentation/cubit/add_transaction_cubit.dart';
 import 'package:masroofy/features/transactions/presentation/cubit/add_transaction_state.dart';
 
+import '../../../../helpers/add_transaction_input_test_helpers.dart';
+import '../../../../helpers/counting_add_transaction_usecase.dart';
 import '../../../../helpers/fake_transaction_repository.dart';
 
 Future<void> _flush() => Future<void>.delayed(const Duration(milliseconds: 10));
 
 void main() {
   late FakeTransactionRepository repository;
+  late CountingAddTransactionUseCase useCase;
 
   setUp(() {
     repository = FakeTransactionRepository();
     addTearDown(repository.dispose);
+    useCase = CountingAddTransactionUseCase(repository);
   });
 
-  AddTransactionCubit buildCubit() =>
-      AddTransactionCubit(AddTransactionUseCase(repository));
+  AddTransactionCubit buildCubit() => AddTransactionCubit(useCase);
 
   group('AddTransactionCubit', () {
     blocTest<AddTransactionCubit, AddTransactionState>(
@@ -31,8 +33,7 @@ void main() {
       build: buildCubit,
       act: (cubit) async {
         repository.saveResult = const Success(42);
-        final entity = _entity();
-        await cubit.submit(entity, entity.amountMinor);
+        await cubit.submit(sampleAddTransactionInput());
       },
       expect: () => [
         const AddTransactionSubmitting(),
@@ -40,6 +41,7 @@ void main() {
       ],
       verify: (_) {
         expect(repository.saveCallCount, 1);
+        expect(useCase.calls, 1);
         expect(repository.savedTransaction, _entity());
       },
     );
@@ -47,10 +49,7 @@ void main() {
     blocTest<AddTransactionCubit, AddTransactionState>(
       'submit validation failure emits [Submitting, Failure] without saving',
       build: buildCubit,
-      act: (cubit) async {
-        final entity = _entity(amountMinor: 0);
-        await cubit.submit(entity, entity.amountMinor);
-      },
+      act: (cubit) => cubit.submit(sampleAddTransactionInput(amountText: '0')),
       expect: () => [
         const AddTransactionSubmitting(),
         isA<AddTransactionFailure>().having(
@@ -65,28 +64,7 @@ void main() {
       ],
       verify: (_) {
         expect(repository.saveCallCount, 0);
-      },
-    );
-
-    blocTest<AddTransactionCubit, AddTransactionState>(
-      'submit null amount emits [Submitting, Failure] with amountInvalid '
-      'without calling the use case',
-      build: buildCubit,
-      act: (cubit) => cubit.submit(null, null),
-      expect: () => [
-        const AddTransactionSubmitting(),
-        isA<AddTransactionFailure>().having(
-          (s) => s.failure,
-          'failure',
-          isA<ValidationFailure>().having(
-            (f) => f.code,
-            'code',
-            ValidationCode.amountInvalid,
-          ),
-        ),
-      ],
-      verify: (_) {
-        expect(repository.saveCallCount, 0);
+        expect(useCase.calls, 1);
       },
     );
 
@@ -95,8 +73,7 @@ void main() {
       build: buildCubit,
       act: (cubit) async {
         repository.saveResult = const Failed(DatabaseFailure('disk full'));
-        final entity = _entity();
-        await cubit.submit(entity, entity.amountMinor);
+        await cubit.submit(sampleAddTransactionInput());
       },
       expect: () => [
         const AddTransactionSubmitting(),
@@ -126,10 +103,9 @@ void main() {
       final sub = cubit.stream.listen(states.add);
       addTearDown(sub.cancel);
 
-      final entity = _entity();
-      final first = cubit.submit(entity, entity.amountMinor);
+      final first = cubit.submit(sampleAddTransactionInput());
       await _flush();
-      await cubit.submit(entity, entity.amountMinor);
+      await cubit.submit(sampleAddTransactionInput());
       expect(repository.saveCallCount, 1);
       expect(cubit.state, const AddTransactionSubmitting());
 
@@ -154,8 +130,7 @@ void main() {
         final sub = cubit.stream.listen(states.add);
         addTearDown(sub.cancel);
 
-        final entity = _entity();
-        final future = cubit.submit(entity, entity.amountMinor);
+        final future = cubit.submit(sampleAddTransactionInput());
         await _flush();
         await cubit.close();
         completer.complete(const Success(7));

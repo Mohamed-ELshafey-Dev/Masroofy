@@ -2,14 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/utils/constants.dart';
-import '../../../../core/utils/money_parser.dart';
 import '../../../../core/utils/transaction_type.dart';
 import '../../../../injection.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../settings/presentation/cubit/settings_cubit.dart';
 import '../../../settings/presentation/cubit/settings_state.dart';
-import '../../domain/entities/transaction_entity.dart';
 import '../cubit/add_transaction_cubit.dart';
+import '../cubit/add_transaction_input.dart';
 import '../widgets/add_transaction_form_body.dart';
 import '../widgets/add_transaction_success_listener.dart';
 
@@ -77,23 +76,15 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
   }
 
   Future<void> _submit() async {
-    final currencyCode = _activeCurrencyCode(context);
-    final amountMinor = MoneyParser.parseToMinor(
-      _amountController.text,
-      currencyCode,
+    final input = AddTransactionInput(
+      amountText: _amountController.text,
+      currencyCode: _activeCurrencyCode(context),
+      description: _descriptionController.text,
+      category: _category,
+      type: _type,
+      date: _date,
     );
-    final trimmedDescription = _descriptionController.text.trim();
-    final transaction = amountMinor == null
-        ? null
-        : TransactionEntity(
-            amountMinor: amountMinor,
-            currencyCode: currencyCode,
-            description: trimmedDescription.isEmpty ? null : trimmedDescription,
-            category: _category,
-            type: _type,
-            date: _date,
-          );
-    await _cubit.submit(transaction, amountMinor);
+    await _cubit.submit(input);
   }
 
   @override
