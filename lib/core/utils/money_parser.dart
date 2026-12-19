@@ -33,6 +33,12 @@ abstract final class MoneyParser {
     final trimmed = input.trim();
     if (trimmed.isEmpty) return null;
 
+    // A comma followed by exactly three trailing digits is ambiguous on
+    // 3-decimal currencies (e.g. KWD) and looks like a thousands separator.
+    if (RegExp(r',[0-9\u0660-\u0669\u06F0-\u06F9]{3}$').hasMatch(trimmed)) {
+      return null;
+    }
+
     var separatorCount = 0;
     for (final rune in trimmed.runes) {
       if (rune == 0x002E || rune == 0x002C || rune == 0x066B) {

@@ -64,8 +64,32 @@ void main() {
       expect(MoneyParser.parseToMinor('12345678901234567890', 'EGP'), isNull);
     });
 
-    test('treats comma as a decimal separator within the currency scale', () {
-      expect(MoneyParser.parseToMinor('1,234', 'KWD'), 1234);
+    test('rejects comma followed by three trailing digits as thousands', () {
+      // "1,234" on a 3-decimal currency like KWD is ambiguous: 1.234 KWD or
+      // 1234 KWD. We never guess the user's intent, so reject the pattern.
+      expect(MoneyParser.parseToMinor('1,234', 'KWD'), isNull);
+    });
+
+    test('handles ambiguous comma and decimal separators across currencies', () {
+      final cases = <(String, String, int?)>[
+        ('1,234', 'KWD', null),
+        ('1,234', 'EGP', null),
+        ('1,2345', 'KWD', null),
+        ('1.234', 'KWD', 1234),
+        ('1٫234', 'KWD', 1234),
+        ('1,23', 'KWD', 1230),
+        ('1,5', 'EGP', 150),
+        ('1,500', 'KWD', null),
+        ('١,٢٣٤', 'KWD', null),
+        ('1234', 'KWD', 1234000),
+      ];
+      for (final (input, currency, expected) in cases) {
+        expect(
+          MoneyParser.parseToMinor(input, currency),
+          expected,
+          reason: '$input on $currency',
+        );
+      }
     });
 
     test('accepts surrounding whitespace and zero', () {
