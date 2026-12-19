@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../l10n/app_localizations.dart';
+import 'amount_input_formatter.dart';
 import 'inline_error.dart';
 
 /// Amount text field with the active currency suffix and inline validation.
@@ -25,6 +26,7 @@ class TransactionAmountField extends StatelessWidget {
       key: const ValueKey('add-transaction-amount'),
       controller: controller,
       keyboardType: const TextInputType.numberWithOptions(decimal: true),
+      inputFormatters: const [AmountInputFormatter()],
       textInputAction: TextInputAction.next,
       style: theme.textTheme.bodyLarge?.copyWith(color: scheme.onSurface),
       decoration: InputDecoration(

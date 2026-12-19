@@ -13,6 +13,7 @@ void main() {
 
   const failures = <Failure>[
     ValidationFailure(sentinel, code: ValidationCode.amountNotPositive),
+    ValidationFailure(sentinel, code: ValidationCode.amountInvalid),
     ValidationFailure(sentinel, code: ValidationCode.categoryEmpty),
     ValidationFailure(sentinel, code: ValidationCode.invalidId),
     DatabaseFailure(sentinel),

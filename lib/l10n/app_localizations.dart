@@ -320,6 +320,12 @@ abstract class AppLocalizations {
   /// **'Amount must be greater than zero'**
   String get validationAmountNotPositive;
 
+  /// Validation message when the transaction amount text cannot be parsed
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid amount, like 1234.50 (no thousands separators)'**
+  String get validationAmountInvalid;
+
   /// Validation message when the transaction category is blank
   ///
   /// In en, this message translates to:

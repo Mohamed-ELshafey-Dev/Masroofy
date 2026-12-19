@@ -121,6 +121,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get validationAmountNotPositive => 'يجب أن يكون المبلغ أكبر من صفر';
 
   @override
+  String get validationAmountInvalid =>
+      'أدخل مبلغًا صحيحًا، مثل 1234.50 (من غير فاصل للآلاف)';
+
+  @override
   String get validationCategoryEmpty => 'لا يمكن أن تكون الفئة فارغة';
 
   @override

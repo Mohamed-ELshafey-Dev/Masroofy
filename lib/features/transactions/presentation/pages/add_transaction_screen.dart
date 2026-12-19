@@ -80,18 +80,22 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
 
   Future<void> _submit() async {
     final currencyCode = _activeCurrencyCode(context);
-    final amountMinor =
-        MoneyParser.parseToMinor(_amountController.text, currencyCode) ?? 0;
-    final trimmedDescription = _descriptionController.text.trim();
-    final transaction = TransactionEntity(
-      amountMinor: amountMinor,
-      currencyCode: currencyCode,
-      description: trimmedDescription.isEmpty ? null : trimmedDescription,
-      category: _category,
-      type: _type,
-      date: _date,
+    final amountMinor = MoneyParser.parseToMinor(
+      _amountController.text,
+      currencyCode,
     );
-    await _cubit.submit(transaction);
+    final trimmedDescription = _descriptionController.text.trim();
+    final transaction = amountMinor == null
+        ? null
+        : TransactionEntity(
+            amountMinor: amountMinor,
+            currencyCode: currencyCode,
+            description: trimmedDescription.isEmpty ? null : trimmedDescription,
+            category: _category,
+            type: _type,
+            date: _date,
+          );
+    await _cubit.submit(transaction, amountMinor);
   }
 
   @override
@@ -128,7 +132,8 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
                 final submitting = state is AddTransactionSubmitting;
                 final amountError =
                     failure is ValidationFailure &&
-                        failure.code == ValidationCode.amountNotPositive
+                        (failure.code == ValidationCode.amountNotPositive ||
+                            failure.code == ValidationCode.amountInvalid)
                     ? failure.localized(l10n)
                     : null;
                 final formError = failure != null && amountError == null

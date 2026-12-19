@@ -3,6 +3,9 @@ enum ValidationCode {
   /// The transaction amount is zero or negative.
   amountNotPositive,
 
+  /// The transaction amount text could not be parsed as a valid amount.
+  amountInvalid,
+
   /// The transaction category is blank.
   categoryEmpty,
 
@@ -24,11 +27,7 @@ sealed class Failure {
 
 /// Database operation failed.
 class DatabaseFailure extends Failure {
-  const DatabaseFailure(
-    super.message, {
-    super.stackTrace,
-    super.cause,
-  });
+  const DatabaseFailure(super.message, {super.stackTrace, super.cause});
 }
 
 /// User input validation failed; [code] is localized, [message] is for logs.
@@ -45,9 +44,5 @@ class ValidationFailure extends Failure {
 
 /// Unexpected/unrecoverable error — catch-all for truly unknown issues.
 class UnexpectedFailure extends Failure {
-  const UnexpectedFailure(
-    super.message, {
-    super.stackTrace,
-    super.cause,
-  });
+  const UnexpectedFailure(super.message, {super.stackTrace, super.cause});
 }

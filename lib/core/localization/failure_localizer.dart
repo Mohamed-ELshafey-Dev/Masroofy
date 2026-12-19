@@ -6,6 +6,7 @@ extension FailureLocalizer on Failure {
   String localized(AppLocalizations l10n) => switch (this) {
     ValidationFailure(:final code) => switch (code) {
       ValidationCode.amountNotPositive => l10n.validationAmountNotPositive,
+      ValidationCode.amountInvalid => l10n.validationAmountInvalid,
       ValidationCode.categoryEmpty => l10n.validationCategoryEmpty,
       ValidationCode.invalidId => l10n.validationInvalidId,
     },

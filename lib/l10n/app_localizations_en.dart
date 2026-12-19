@@ -122,6 +122,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get validationAmountNotPositive => 'Amount must be greater than zero';
 
   @override
+  String get validationAmountInvalid =>
+      'Enter a valid amount, like 1234.50 (no thousands separators)';
+
+  @override
   String get validationCategoryEmpty => 'Category cannot be empty';
 
   @override

@@ -40,9 +40,32 @@ void main() {
       expect(MoneyParser.parseToMinor('\u06F1\u06F2\u06F3', 'EGP'), 12300);
     });
 
-    test('truncates extra fraction digits to the currency scale', () {
-      expect(MoneyParser.parseToMinor('1.999', 'EGP'), 199);
-      expect(MoneyParser.parseToMinor('1.2345', 'KWD'), 1234);
+    test('rejects extra fraction digits instead of truncating or rounding', () {
+      // Strict parsing rejects precision beyond the currency scale rather than
+      // silently changing the user's amount.
+      expect(MoneyParser.parseToMinor('1.999', 'EGP'), isNull);
+      expect(MoneyParser.parseToMinor('1.2345', 'KWD'), isNull);
+    });
+
+    test('accepts the strict valid format table', () {
+      expect(MoneyParser.parseToMinor('0.1', 'EGP'), 10);
+      expect(MoneyParser.parseToMinor('12.', 'EGP'), 1200);
+      expect(MoneyParser.parseToMinor('1,5', 'EGP'), 150);
+      expect(MoneyParser.parseToMinor('٣٫٥٠', 'EGP'), 350);
+      expect(MoneyParser.parseToMinor('1234.50', 'EGP'), 123450);
+    });
+
+    test('rejects the strict invalid format table', () {
+      expect(MoneyParser.parseToMinor('1,234', 'EGP'), isNull);
+      expect(MoneyParser.parseToMinor('1.234,50', 'EGP'), isNull);
+      expect(MoneyParser.parseToMinor('abc', 'EGP'), isNull);
+      expect(MoneyParser.parseToMinor('', 'EGP'), isNull);
+      expect(MoneyParser.parseToMinor('1.2345', 'KWD'), isNull);
+      expect(MoneyParser.parseToMinor('12345678901234567890', 'EGP'), isNull);
+    });
+
+    test('treats comma as a decimal separator within the currency scale', () {
+      expect(MoneyParser.parseToMinor('1,234', 'KWD'), 1234);
     });
 
     test('accepts surrounding whitespace and zero', () {

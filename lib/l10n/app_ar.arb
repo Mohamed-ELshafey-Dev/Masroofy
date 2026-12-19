@@ -47,6 +47,7 @@
   "errorCouldNotComplete": "تعذّر إتمام العملية. يرجى المحاولة مرة أخرى.",
 
   "validationAmountNotPositive": "يجب أن يكون المبلغ أكبر من صفر",
+  "validationAmountInvalid": "أدخل مبلغًا صحيحًا، مثل 1234.50 (من غير فاصل للآلاف)",
   "validationCategoryEmpty": "لا يمكن أن تكون الفئة فارغة",
   "validationInvalidId": "المعاملة غير صالحة",
 

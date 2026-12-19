@@ -45,7 +45,10 @@ void main() {
       find.byKey(const ValueKey('add-transaction-save')),
     );
 
-    expect(find.text('Amount must be greater than zero'), findsOneWidget);
+    expect(
+      find.text('Enter a valid amount, like 1234.50 (no thousands separators)'),
+      findsOneWidget,
+    );
     expect(find.byIcon(Icons.error_outline), findsOneWidget);
     expect(harness.repository.saveCallCount, 0);
 
@@ -63,7 +66,10 @@ void main() {
     );
 
     expect(harness.repository.saveCallCount, 1);
-    expect(find.text('Amount must be greater than zero'), findsNothing);
+    expect(
+      find.text('Enter a valid amount, like 1234.50 (no thousands separators)'),
+      findsNothing,
+    );
     expect(find.text('Transaction saved!'), findsOneWidget);
     final saved = harness.repository.savedTransaction!;
     expect(saved.amountMinor, 350);

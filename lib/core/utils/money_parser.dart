@@ -27,11 +27,21 @@ abstract final class MoneyParser {
   }
 
   /// Returns minor units, or `null` when [input] is not a valid non-negative
-  /// amount. Extra fraction digits are truncated to the currency's scale.
+  /// amount. Rejects more than one separator, fraction digits beyond the
+  /// currency's scale, non-digit characters, and values above [maxMinorAmount].
   static int? parseToMinor(String input, String currencyCode) {
-    final normalized = normalize(input).trim();
-    if (normalized.isEmpty) return null;
+    final trimmed = input.trim();
+    if (trimmed.isEmpty) return null;
 
+    var separatorCount = 0;
+    for (final rune in trimmed.runes) {
+      if (rune == 0x002E || rune == 0x002C || rune == 0x066B) {
+        separatorCount++;
+      }
+    }
+    if (separatorCount > 1) return null;
+
+    final normalized = normalize(trimmed);
     final parts = normalized.split('.');
     if (parts.length > 2) return null;
 
@@ -48,12 +58,13 @@ abstract final class MoneyParser {
     if (integerText.length > 15) return null;
 
     final digits = CurrencyInfo.fractionDigits(currencyCode);
-    final paddedFraction = fractionText.length >= digits
-        ? fractionText.substring(0, digits)
-        : fractionText.padRight(digits, '0');
+    if (fractionText.length > digits) return null;
+    final paddedFraction = fractionText.padRight(digits, '0');
 
     final major = int.tryParse(integerText);
-    final fraction = int.tryParse(paddedFraction.isEmpty ? '0' : paddedFraction);
+    final fraction = int.tryParse(
+      paddedFraction.isEmpty ? '0' : paddedFraction,
+    );
     if (major == null || fraction == null) return null;
 
     var factor = 1;
@@ -61,6 +72,7 @@ abstract final class MoneyParser {
       factor *= 10;
     }
 
+    if (major > maxMinorAmount ~/ factor) return null;
     final minor = major * factor + fraction;
     if (minor > maxMinorAmount) return null;
     return minor;

@@ -112,6 +112,9 @@
   "validationAmountNotPositive": "Amount must be greater than zero",
   "@validationAmountNotPositive": { "description": "Validation message when the transaction amount is zero or negative" },
 
+  "validationAmountInvalid": "Enter a valid amount, like 1234.50 (no thousands separators)",
+  "@validationAmountInvalid": { "description": "Validation message when the transaction amount text cannot be parsed" },
+
   "validationCategoryEmpty": "Category cannot be empty",
   "@validationCategoryEmpty": { "description": "Validation message when the transaction category is blank" },
 
