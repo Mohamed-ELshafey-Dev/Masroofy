@@ -21,6 +21,7 @@ class TransactionRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final themeText = theme.textTheme;
     final scheme = theme.colorScheme;
     final l10n = AppLocalizations.of(context)!;
     final languageCode = Localizations.localeOf(context).languageCode;
@@ -50,9 +51,7 @@ class TransactionRow extends StatelessWidget {
               signedMinor,
               transaction.currencyCode,
               showSign: true,
-              style: theme.textTheme.titleMedium?.copyWith(
-                color: scheme.onSurface,
-              ),
+              style: themeText.titleMedium?.copyWith(color: scheme.onSurface),
             );
             // Cap the amount at a share of the row and scale it down only when
             // it would not fit, so long amounts and narrow/RTL layouts never
@@ -89,7 +88,7 @@ class TransactionRow extends StatelessWidget {
                         title,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.bodyLarge?.copyWith(
+                        style: themeText.bodyLarge?.copyWith(
                           color: scheme.onSurface,
                         ),
                       ),
@@ -98,7 +97,7 @@ class TransactionRow extends StatelessWidget {
                         '$category · $dateText',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.bodyMedium?.copyWith(
+                        style: themeText.bodyMedium?.copyWith(
                           color: scheme.onSurfaceVariant,
                         ),
                       ),
