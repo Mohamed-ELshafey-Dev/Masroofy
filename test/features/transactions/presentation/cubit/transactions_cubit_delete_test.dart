@@ -213,7 +213,8 @@ void main() {
     );
 
     blocTest<TransactionsCubit, TransactionsState>(
-      'delete failure from FilteredEmpty emits TransactionsError',
+      'delete failure from FilteredEmpty emits '
+      'TransactionsFilteredActionFailed preserving the filter',
       build: () => buildCubit(),
       act: (cubit) async {
         await cubit.load();
@@ -229,7 +230,13 @@ void main() {
         const TransactionsLoading(),
         isA<TransactionsLoaded>(),
         const TransactionsFilteredEmpty(TransactionsFilter(query: 'missing')),
-        isA<TransactionsError>(),
+        isA<TransactionsFilteredActionFailed>()
+            .having(
+              (s) => s.filter,
+              'filter',
+              const TransactionsFilter(query: 'missing'),
+            )
+            .having((s) => s.failure, 'failure', isA<DatabaseFailure>()),
       ],
     );
   });

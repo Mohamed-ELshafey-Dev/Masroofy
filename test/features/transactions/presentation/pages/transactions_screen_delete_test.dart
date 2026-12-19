@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:masroofy/core/error/failure.dart';
 import 'package:masroofy/core/error/result.dart';
 import 'package:masroofy/features/transactions/domain/entities/transaction_entity.dart';
+import 'package:masroofy/features/transactions/domain/value_objects/transactions_filter.dart';
 
 import '../../../../helpers/fake_transaction_repository.dart';
 import '../../../../helpers/transactions_screen_test_helpers.dart' as helpers;
@@ -101,4 +102,31 @@ void main() {
     expect(find.byKey(const ValueKey('transaction-row-1')), findsOneWidget);
     await tester.pump(const Duration(seconds: 5));
   });
+
+  testWidgets(
+    'delete failure while filtered empty keeps view and shows snackbar',
+    (tester) async {
+      await harness.pumpScreen(tester);
+      repository.emit(
+        Success([
+          helpers.transactionsScreenEntity(id: 1, description: 'Lunch'),
+        ]),
+      );
+      await tester.pump();
+      harness.cubit.setFilter(const TransactionsFilter(query: 'missing'));
+      await tester.pump();
+      expect(find.text('No transactions match your filters'), findsOneWidget);
+
+      repository.deleteResult = const Failed(DatabaseFailure('delete failed'));
+      await harness.cubit.delete(1);
+      await tester.pumpAndSettle();
+
+      expect(find.text('No transactions match your filters'), findsOneWidget);
+      expect(
+        find.text("Couldn't complete that. Please try again."),
+        findsOneWidget,
+      );
+      await tester.pump(const Duration(seconds: 5));
+    },
+  );
 }

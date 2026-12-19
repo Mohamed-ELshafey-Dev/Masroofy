@@ -97,16 +97,20 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
       value: _cubit,
       child: BlocListener<TransactionsCubit, TransactionsState>(
         listenWhen: (previous, current) =>
-            current is TransactionsActionFailed && previous != current,
+            (current is TransactionsActionFailed ||
+                current is TransactionsFilteredActionFailed) &&
+            previous != current,
         listener: (context, state) {
-          if (state is TransactionsActionFailed) {
-            final loc = AppLocalizations.of(context)!;
-            ScaffoldMessenger.of(context)
-              ..hideCurrentSnackBar()
-              ..showSnackBar(
-                SnackBar(content: Text(state.failure.localized(loc))),
-              );
-          }
+          final failure = switch (state) {
+            TransactionsActionFailed(:final failure) => failure,
+            TransactionsFilteredActionFailed(:final failure) => failure,
+            _ => null,
+          };
+          if (failure == null) return;
+          final loc = AppLocalizations.of(context)!;
+          ScaffoldMessenger.of(context)
+            ..hideCurrentSnackBar()
+            ..showSnackBar(SnackBar(content: Text(failure.localized(loc))));
         },
         child: Scaffold(
           appBar: AppBar(title: Text(l10n.transactions)),

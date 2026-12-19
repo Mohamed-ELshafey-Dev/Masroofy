@@ -37,6 +37,19 @@ class TransactionsFilteredEmpty extends TransactionsState {
   List<Object?> get props => [filter];
 }
 
+/// A delete failed while the active filter hides every transaction.
+///
+/// Extends [TransactionsFilteredEmpty] so the filtered-empty screen (and its
+/// clear-filters action) stays visible while the failure drives the SnackBar.
+class TransactionsFilteredActionFailed extends TransactionsFilteredEmpty {
+  final Failure failure;
+
+  const TransactionsFilteredActionFailed(super.filter, this.failure);
+
+  @override
+  List<Object?> get props => [...super.props, failure];
+}
+
 /// The repository returned at least one transaction.
 class TransactionsLoaded extends TransactionsState {
   final List<TransactionEntity> transactions;

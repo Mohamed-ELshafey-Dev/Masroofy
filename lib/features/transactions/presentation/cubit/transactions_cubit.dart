@@ -95,17 +95,20 @@ class TransactionsCubit extends Cubit<TransactionsState> {
       case Success():
         break;
       case Failed(:final failure):
-        final current = switch (state) {
-          TransactionsActionFailed(:final transactions) => transactions,
-          TransactionsLoaded(:final transactions) => transactions,
-          _ => null,
-        };
-        if (current != null) {
-          emit(TransactionsActionFailed(current, failure));
-        } else {
-          // Deleting from a non-loaded state must not look like an empty
-          // loaded list, so reuse TransactionsError to report the failure.
-          emit(TransactionsError(failure));
+        switch (state) {
+          case TransactionsFilteredEmpty(:final filter):
+            emit(TransactionsFilteredActionFailed(filter, failure));
+          case TransactionsActionFailed(:final transactions):
+            emit(TransactionsActionFailed(transactions, failure));
+          case TransactionsLoaded(:final transactions):
+            emit(TransactionsActionFailed(transactions, failure));
+          case TransactionsInitial() ||
+              TransactionsLoading() ||
+              TransactionsEmpty() ||
+              TransactionsError():
+            // Deleting without a visible data state must not look like an
+            // empty loaded list, so report the failure as TransactionsError.
+            emit(TransactionsError(failure));
         }
     }
   }
