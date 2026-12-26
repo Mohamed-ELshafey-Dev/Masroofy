@@ -3,7 +3,7 @@
 Working agreements for AI agents (and humans) touching this repository.
 Read this before editing anything.
 
-> Last verified against the repo at commit `b50b70c`. If the code and this file
+> Last verified against the repo at commit `69cbb37`. If the code and this file
 > disagree, the code wins — then fix this file in the same PR.
 
 ---
@@ -102,7 +102,7 @@ The Drift column stays `text()`: write `type.label`, read with
 
 ### Input validation
 
-- Note length is validated in AddTransactionUseCase in code points (AppConstants.maxDescriptionLength must equal the Drift column limit); never truncate user text on input.
+- Note limit is enforced by AddTransactionUseCase in Unicode code points. The Drift column limit is deliberately 2x because Drift validates UTF-16 units. Any new text column with a user-facing limit needs the same treatment (see category, max 100, in Phase 3).
 - Amount paste: invisible/format characters are stripped, any other disallowed character is rejected with an inline error.
 
 ### State management (Bloc/Cubit)
