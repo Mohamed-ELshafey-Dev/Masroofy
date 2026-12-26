@@ -3,7 +3,7 @@
 Working agreements for AI agents (and humans) touching this repository.
 Read this before editing anything.
 
-> Last verified against the repo at commit `f6491e9`. If the code and this file
+> Last verified against the repo at commit `5cd94f5`. If the code and this file
 > disagree, the code wins — then fix this file in the same PR.
 
 ---
