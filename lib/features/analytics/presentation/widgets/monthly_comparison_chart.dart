@@ -5,6 +5,7 @@ import '../../../../core/utils/money_formatter.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../domain/entities/monthly_total.dart';
 import '../utils/analytics_month_label.dart';
+import '../utils/monthly_comparison_tooltip.dart';
 
 /// Grouped four-month income and expense bars with a left-to-right time axis.
 class MonthlyComparisonChart extends StatelessWidget {
@@ -62,7 +63,15 @@ class MonthlyComparisonChart extends StatelessWidget {
                     bottom: BorderSide(color: scheme.outlineVariant),
                   ),
                 ),
-                barTouchData: const BarTouchData(enabled: false),
+                barTouchData: buildMonthlyComparisonTouchData(
+                  monthlyTotals: monthlyTotals,
+                  currencyCode: currencyCode,
+                  localeName: localeName,
+                  l10n: l10n,
+                  theme: theme,
+                  scheme: scheme,
+                  textDirection: Directionality.of(context),
+                ),
                 titlesData: FlTitlesData(
                   topTitles: const AxisTitles(
                     sideTitles: SideTitles(showTitles: false),

@@ -142,6 +142,49 @@ void main() {
     expect(donutSemantics.label, contains('Food: 1,234.50 EGP, 71%'));
   });
 
+  testWidgets('monthly comparison tooltip shows month, series, and amount', (
+    tester,
+  ) async {
+    await harness.pumpScreen(tester);
+    await emitLoadedAugust();
+    await tester.pumpAndSettle();
+
+    final chart = tester.widget<BarChart>(find.byType(BarChart));
+    final data = chart.data;
+    final touch = data.barTouchData;
+    final tooltip = touch.touchTooltipData;
+    final scheme = Theme.of(tester.element(find.byType(BarChart))).colorScheme;
+    final group = data.barGroups.last;
+    final groupIndex = data.barGroups.length - 1;
+
+    expect(touch.enabled, isTrue);
+    expect(touch.handleBuiltInTouches, isTrue);
+    expect(tooltip.fitInsideHorizontally, isTrue);
+    expect(tooltip.fitInsideVertically, isTrue);
+    expect(tooltip.getTooltipColor(group), scheme.inverseSurface);
+
+    final income = tooltip.getTooltipItem(
+      group,
+      groupIndex,
+      group.barRods[0],
+      0,
+    );
+    expect(income, isNotNull);
+    expect(income!.text, 'August 2026\nMonthly income\n5,000.00 EGP');
+    expect(income.textStyle.color, scheme.onInverseSurface);
+    expect(income.textDirection, TextDirection.ltr);
+
+    final expense = tooltip.getTooltipItem(
+      group,
+      groupIndex,
+      group.barRods[1],
+      1,
+    );
+    expect(expense, isNotNull);
+    expect(expense!.text, 'August 2026\nExpenses\n1,734.50 EGP');
+    expect(expense.textStyle.color, scheme.onInverseSurface);
+  });
+
   testWidgets('empty transaction list shows whole-screen empty state', (
     tester,
   ) async {

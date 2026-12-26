@@ -1,3 +1,4 @@
+import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:masroofy/core/error/failure.dart';
@@ -62,6 +63,67 @@ void main() {
       findsOneWidget,
     );
   });
+
+  testWidgets(
+    'Arabic monthly comparison tooltip is localized with Western digits',
+    (tester) async {
+      await harness.pumpScreen(tester, locale: const Locale('ar'));
+      repository.emit(
+        Success([
+          helpers.analyticsScreenEntity(
+            id: 1,
+            date: DateTime(2026, 8, 5),
+            amountMinor: 500000,
+            type: TransactionType.income,
+          ),
+          helpers.analyticsScreenEntity(
+            id: 2,
+            date: DateTime(2026, 8, 6),
+            amountMinor: 123450,
+          ),
+        ]),
+      );
+      await tester.pumpAndSettle();
+
+      final chart = tester.widget<BarChart>(find.byType(BarChart));
+      final data = chart.data;
+      final touch = data.barTouchData;
+      final tooltip = touch.touchTooltipData;
+      final scheme = Theme.of(
+        tester.element(find.byType(BarChart)),
+      ).colorScheme;
+      final group = data.barGroups.last;
+      final groupIndex = data.barGroups.length - 1;
+
+      expect(touch.enabled, isTrue);
+      expect(tooltip.fitInsideHorizontally, isTrue);
+      expect(tooltip.fitInsideVertically, isTrue);
+      expect(tooltip.getTooltipColor(group), scheme.inverseSurface);
+
+      final income = tooltip.getTooltipItem(
+        group,
+        groupIndex,
+        group.barRods[0],
+        0,
+      );
+      expect(income, isNotNull);
+      expect(income!.text, 'أغسطس 2026\nالدخل الشهري\n5,000.00 EGP');
+      expect(income.textStyle.color, scheme.onInverseSurface);
+      expect(income.textDirection, TextDirection.rtl);
+      expect(RegExp(r'[٠-٩۰-۹]').hasMatch(income.text), isFalse);
+
+      final expense = tooltip.getTooltipItem(
+        group,
+        groupIndex,
+        group.barRods[1],
+        1,
+      );
+      expect(expense, isNotNull);
+      expect(expense!.text, 'أغسطس 2026\nالمصروفات\n1,234.50 EGP');
+      expect(expense.textStyle.color, scheme.onInverseSurface);
+      expect(RegExp(r'[٠-٩۰-۹]').hasMatch(expense.text), isFalse);
+    },
+  );
 
   testWidgets('Arabic error shows localized failure and retry reloads', (
     tester,
