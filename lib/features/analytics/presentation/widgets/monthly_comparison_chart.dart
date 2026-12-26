@@ -129,7 +129,7 @@ class MonthlyComparisonChart extends StatelessWidget {
                         ),
                         BarChartRodData(
                           toY: monthlyTotals[i].expenseMinor.toDouble(),
-                          color: scheme.outline,
+                          color: scheme.onSurfaceVariant,
                           width: 12,
                           borderRadius: barRadius,
                         ),

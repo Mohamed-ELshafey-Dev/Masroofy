@@ -5,6 +5,7 @@ import 'package:masroofy/core/error/failure.dart';
 import 'package:masroofy/core/error/result.dart';
 import 'package:masroofy/core/utils/transaction_type.dart';
 import 'package:masroofy/features/analytics/presentation/widgets/analytics_title.dart';
+import 'package:masroofy/features/analytics/presentation/widgets/monthly_comparison_legend.dart';
 import 'package:masroofy/features/transactions/domain/entities/transaction_entity.dart';
 
 import '../../../../helpers/analytics_screen_test_helpers.dart' as helpers;
@@ -162,6 +163,22 @@ void main() {
     expect(tooltip.fitInsideHorizontally, isTrue);
     expect(tooltip.fitInsideVertically, isTrue);
     expect(tooltip.getTooltipColor(group), scheme.inverseSurface);
+    expect(group.barRods[0].color, scheme.primary);
+    expect(group.barRods[1].color, scheme.onSurfaceVariant);
+
+    final legend = find.byType(MonthlyComparisonLegend);
+    final legendDots = tester
+        .widgetList<Container>(
+          find.descendant(of: legend, matching: find.byType(Container)),
+        )
+        .toList();
+    expect(legendDots, hasLength(2));
+    final incomeDot = legendDots[0].decoration! as BoxDecoration;
+    final expenseDot = legendDots[1].decoration! as BoxDecoration;
+    expect(incomeDot.color, scheme.primary);
+    expect(expenseDot.color, scheme.onSurfaceVariant);
+    expect(incomeDot.border, isNull);
+    expect(expenseDot.border, isNull);
 
     final income = tooltip.getTooltipItem(
       group,

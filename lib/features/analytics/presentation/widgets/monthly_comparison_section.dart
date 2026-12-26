@@ -58,7 +58,7 @@ class MonthlyComparisonSection extends StatelessWidget {
               const SizedBox(height: 16),
               MonthlyComparisonLegend(
                 incomeColor: scheme.primary,
-                expenseColor: scheme.outline,
+                expenseColor: scheme.onSurfaceVariant,
               ),
             ],
           ],
