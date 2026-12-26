@@ -56,7 +56,7 @@ class $TransactionsTable extends Transactions
     'description',
     aliasedName,
     true,
-    additionalChecks: GeneratedColumn.checkTextLength(maxTextLength: 500),
+    additionalChecks: GeneratedColumn.checkTextLength(maxTextLength: 1000),
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );

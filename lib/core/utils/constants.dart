@@ -18,8 +18,9 @@ abstract final class AppConstants {
     'KWD', // Kuwaiti Dinar
   ];
 
-  /// Maximum note length in Unicode code points. Must equal the
-  /// `withLength(max: ...)` of `TransactionsTable.description`.
+  /// Maximum note length in Unicode code points, enforced by
+  /// AddTransactionUseCase. The Drift column allows twice as many UTF-16 units
+  /// so every accepted note fits.
   static const int maxDescriptionLength = 500;
 
   /// Default spending categories; users can customize later (premium).

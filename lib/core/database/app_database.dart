@@ -6,13 +6,24 @@ import 'package:injectable/injectable.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:path/path.dart' as p;
 
+import '../utils/constants.dart';
+
 part 'app_database.g.dart';
 
 class Transactions extends Table {
+  Transactions()
+    : assert(
+        AppConstants.maxDescriptionLength * 2 == 1000,
+        '1000 must equal 2 * AppConstants.maxDescriptionLength',
+      );
+
   IntColumn get id => integer().autoIncrement()();
   IntColumn get amountMinor => integer()();
   TextColumn get currencyCode => text().withLength(min: 3, max: 3)();
-  TextColumn get description => text().withLength(max: 500).nullable()();
+  // Each code point takes at most 2 UTF-16 units; the use case enforces the
+  // user-facing limit in code points.
+  // 1000 = 2 * AppConstants.maxDescriptionLength; drift_dev accepts only int literals.
+  TextColumn get description => text().withLength(max: 1000).nullable()();
   TextColumn get category => text().withLength(max: 100)();
   TextColumn get type => text().withLength(max: 10)();
   DateTimeColumn get date => dateTime()();
