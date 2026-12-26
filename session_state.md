@@ -3,8 +3,8 @@
 ## Where I Am
 
 - Phase: 2 — State management (Bloc/Cubit) complete; validation fixes and docs finished
-- Current topic: Drift description column limit fix for emoji notes
-- Last thing I did: committed the Drift column limit fix so notes up to 500 code points (1000 UTF-16 units) save successfully; 192 tests green and `flutter analyze` clean.
+- Current topic: Analytics domain — summary use case for the active currency
+- Last thing I did: committed analytics domain entities and `GetAnalyticsSummaryUseCase` with monthly and category tests; 200 tests green and `flutter analyze` clean.
 
 ## What I Built So Far
 
@@ -19,6 +19,7 @@
 - [x] Strict amount parsing — rejects thousands separators, a comma followed by exactly 3 trailing digits (ambiguous on 3-decimal currencies, including Arabic-Indic digits), extra fraction digits, multiple separators, non-digits, empty input, and overflow (`ValidationCode.amountInvalid`, localized en/ar, inline error with glyph, amount input formatter filtering digits + `. , ٫`)
 - [x] Amount paste feedback — invisible/whitespace characters are stripped silently; other disallowed characters keep the previous value and show the inline amount error with its glyph, clearing on valid input; en/ar widget and formatter tests
 - [x] Note length validation — `AppConstants.maxDescriptionLength = 500`, checked in `AddTransactionUseCase` by Unicode code points after amount and category validation; Drift `description` column allows 1000 UTF-16 units (deliberately 2x) with a guard linking it to the constant; localized en/ar message with the 500 limit; user text is never truncated; tests cover 500/501, emoji boundaries, end-to-end use-case + repository with in-memory DB, localizer, and en/ar inline error with glyph
+- [x] Analytics domain — `AnalyticsSummary`, `MonthlyTotal`, `CategoryTotal`, and `GetAnalyticsSummaryUseCase`; active currency only, 4-month window ending at selected month oldest first with zero-filled months, selected-month expenses by category largest first and ties by name; tests cover empty, mixed currencies, month boundaries, year boundary, 5-months-back exclusion, zero-fill, and ordering
 - [x] Bloc/Cubit state management — sealed Equatable states, Failure objects in error states, cubits map use case results to states; input parsing boundary documented in AGENT_INSTRUCTIONS
 - [x] TransactionsCubit — watches the stream, search/type filters, delete with confirmation, silent reload, delete failure keeps list visible including `TransactionsFilteredEmpty` via `TransactionsFilteredActionFailed`
 - [x] Transactions screen — loading/empty/loaded/filtered-empty/error states, reusable overflow-safe TransactionRow, AppChoiceChip, localized categories
@@ -30,13 +31,13 @@
 - [x] Android backup disabled for privacy — `allowBackup="false"`, `fullBackupContent` and `dataExtractionRules` XML exclude all backup and device transfer
 - [x] Unused `google_generative_ai` dependency removed; `pubspec.lock` refreshed
 - [x] Structural refactor — every custom widget in its own file under `presentation/widgets/` (shared ones in `core/widgets/`), `AppTheme` split under `core/theme/`, oversized tests split with helpers; both transactions screens under 150 lines (142 and 120)
-- [x] Test suite — 192 tests: unit, use-case, bloc_test, widget en/ar RTL, in-memory repository, DI-backed app flow
+- [x] Test suite — 200 tests: unit, use-case, bloc_test, widget en/ar RTL, in-memory repository, DI-backed app flow
 - [x] GitHub Actions CI workflow (analyze + test)
 - [ ] Release signing + applicationId finalized — deliberately deferred by the owner; committed HEAD signs release builds with the DEBUG key and uses applicationId com.masroofy.masroofy; both must be finished before any build is distributed or uploaded
 
 ## Current File I'm Working On
 
-None — validation fixes and docs are committed.
+None — analytics domain is committed.
 
 ## My Last Question
 
@@ -50,4 +51,4 @@ Standing instruction: never push to git — commit locally only; the owner pushe
 
 ## What I'm Trying to Do Right Now
 
-Validation fixes and docs are complete: 192/192 tests green, `flutter analyze` clean. Next is Phase 3 (categories table, budgets, migrations) or the Analytics screen when the owner decides; receipt scan remains postponed and voice input is post-V1.
+Analytics domain is complete: 200/200 tests green, `flutter analyze` clean. Next is Analytics presentation (cubit/screen) or Phase 3 (categories table, budgets, migrations) when the owner decides; receipt scan remains postponed and voice input is post-V1.
