@@ -125,6 +125,51 @@ void main() {
     },
   );
 
+  testWidgets('Arabic category amount and percent align to card end edge', (
+    tester,
+  ) async {
+    await harness.pumpScreen(tester, locale: const Locale('ar'));
+    repository.emit(
+      Success([
+        helpers.analyticsScreenEntity(
+          id: 1,
+          date: DateTime(2026, 8, 5),
+          amountMinor: 500000,
+          type: TransactionType.income,
+        ),
+        helpers.analyticsScreenEntity(
+          id: 2,
+          date: DateTime(2026, 8, 6),
+          amountMinor: 123450,
+        ),
+        helpers.analyticsScreenEntity(
+          id: 3,
+          date: DateTime(2026, 8, 7),
+          amountMinor: 50000,
+          category: 'Transport',
+        ),
+      ]),
+    );
+    await tester.pumpAndSettle();
+
+    final row = find.byKey(const ValueKey('analytics-category-row-0'));
+    final card = find.descendant(of: row, matching: find.byType(Card));
+    final amount = find.descendant(
+      of: row,
+      matching: find.text('1,234.50 EGP'),
+    );
+    final percent = find.descendant(of: row, matching: find.text('71%'));
+    expect(Directionality.of(tester.element(row)), TextDirection.rtl);
+    final cardRect = tester.getRect(card);
+    final amountRect = tester.getRect(amount);
+    final percentRect = tester.getRect(percent);
+    final endEdge = cardRect.left + 16;
+
+    expect(amountRect.left, moreOrLessEquals(endEdge, epsilon: 0.5));
+    expect(percentRect.left, moreOrLessEquals(endEdge, epsilon: 0.5));
+    expect(amountRect.left, moreOrLessEquals(percentRect.left, epsilon: 0.5));
+  });
+
   testWidgets('Arabic error shows localized failure and retry reloads', (
     tester,
   ) async {

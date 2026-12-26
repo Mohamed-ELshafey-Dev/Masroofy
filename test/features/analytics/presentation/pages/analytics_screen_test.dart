@@ -202,6 +202,30 @@ void main() {
     expect(expense.textStyle.color, scheme.onInverseSurface);
   });
 
+  testWidgets('category amount and percent align to card end edge', (
+    tester,
+  ) async {
+    await harness.pumpScreen(tester);
+    await emitLoadedAugust();
+    await tester.pumpAndSettle();
+
+    final row = find.byKey(const ValueKey('analytics-category-row-0'));
+    final card = find.descendant(of: row, matching: find.byType(Card));
+    final amount = find.descendant(
+      of: row,
+      matching: find.text('1,234.50 EGP'),
+    );
+    final percent = find.descendant(of: row, matching: find.text('71%'));
+    final cardRect = tester.getRect(card);
+    final amountRect = tester.getRect(amount);
+    final percentRect = tester.getRect(percent);
+    final endEdge = cardRect.right - 16;
+
+    expect(amountRect.right, moreOrLessEquals(endEdge, epsilon: 0.5));
+    expect(percentRect.right, moreOrLessEquals(endEdge, epsilon: 0.5));
+    expect(amountRect.right, moreOrLessEquals(percentRect.right, epsilon: 0.5));
+  });
+
   testWidgets('empty transaction list shows whole-screen empty state', (
     tester,
   ) async {
