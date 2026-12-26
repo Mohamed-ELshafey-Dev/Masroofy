@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:masroofy/core/error/failure.dart';
 import 'package:masroofy/core/error/result.dart';
 import 'package:masroofy/core/utils/transaction_type.dart';
+import 'package:masroofy/features/analytics/presentation/widgets/analytics_title.dart';
 import 'package:masroofy/features/transactions/domain/entities/transaction_entity.dart';
 
 import '../../../../helpers/analytics_screen_test_helpers.dart' as helpers;
@@ -19,6 +20,18 @@ void main() {
   });
 
   tearDown(() => harness.tearDown());
+
+  void expectAppBarTitle() {
+    expect(find.byType(AppBar), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(AppBar),
+        matching: find.byType(AnalyticsTitle),
+      ),
+      findsOneWidget,
+    );
+    expect(find.byType(AnalyticsTitle), findsOneWidget);
+  }
 
   Future<void> emitLoadedAugust() async {
     repository.emit(
@@ -63,10 +76,12 @@ void main() {
   ) async {
     await harness.pumpScreen(tester);
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expectAppBarTitle();
 
     await emitLoadedAugust();
     await tester.pumpAndSettle();
 
+    expectAppBarTitle();
     expect(find.text('Analytics & Expenses'), findsOneWidget);
     expect(find.text('August 2026'), findsOneWidget);
     expect(find.text('Current financial period'), findsOneWidget);
@@ -134,6 +149,7 @@ void main() {
     repository.emit(const Success(<TransactionEntity>[]));
     await tester.pumpAndSettle();
 
+    expectAppBarTitle();
     expect(find.text('No transactions yet'), findsOneWidget);
     expect(find.byKey(const ValueKey('analytics-month-label')), findsNothing);
     expect(find.byType(BarChart), findsNothing);
@@ -195,6 +211,7 @@ void main() {
 
     repository.emit(const Failed(DatabaseFailure('db down')));
     await tester.pumpAndSettle();
+    expectAppBarTitle();
     expect(
       find.text("Couldn't complete that. Please try again."),
       findsOneWidget,
@@ -203,6 +220,7 @@ void main() {
     await tester.pump();
     expect(repository.watchCallCount, 2);
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expectAppBarTitle();
 
     repository.emit(
       Success([

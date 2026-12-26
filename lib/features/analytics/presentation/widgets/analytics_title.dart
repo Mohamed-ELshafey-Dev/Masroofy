@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/theme/app_color_tokens.dart';
 import '../../../../l10n/app_localizations.dart';
 
-/// Analytics title on the dark header tile.
+/// Analytics screen app-bar title.
 class AnalyticsTitle extends StatelessWidget {
   const AnalyticsTitle({super.key});
 

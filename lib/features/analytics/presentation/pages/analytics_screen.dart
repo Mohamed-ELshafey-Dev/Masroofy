@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/theme/app_color_tokens.dart';
 import '../../../../injection.dart';
 import '../../../settings/presentation/cubit/settings_cubit.dart';
 import '../../../settings/presentation/cubit/settings_state.dart';
@@ -8,7 +9,7 @@ import '../cubit/analytics_cubit.dart';
 import '../cubit/analytics_state.dart';
 import '../widgets/analytics_empty_view.dart';
 import '../widgets/analytics_error_view.dart';
-import '../widgets/analytics_title_bar.dart';
+import '../widgets/analytics_title.dart';
 import '../widgets/loaded_analytics.dart';
 
 /// Analytics screen with month navigation, monthly comparison, and categories.
@@ -67,17 +68,9 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
     return DateTime(now.year, now.month);
   }
 
-  Widget _statusBody(Widget child) {
-    return Column(
-      children: [
-        const AnalyticsTitleBar(),
-        Expanded(child: child),
-      ],
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
+    final tokens = context.colorTokens;
     return BlocProvider.value(
       value: _cubit,
       child: BlocListener<SettingsCubit, SettingsState>(
@@ -87,22 +80,28 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
           }
         },
         child: Scaffold(
+          appBar: AppBar(
+            backgroundColor: tokens.surfaceTile1,
+            surfaceTintColor: Colors.transparent,
+            elevation: 0,
+            scrolledUnderElevation: 0,
+            centerTitle: true,
+            title: const AnalyticsTitle(),
+          ),
           body: BlocBuilder<AnalyticsCubit, AnalyticsState>(
             builder: (context, state) => switch (state) {
-              AnalyticsInitial() || AnalyticsLoading() => _statusBody(
-                const Center(child: CircularProgressIndicator()),
+              AnalyticsInitial() || AnalyticsLoading() => const Center(
+                child: CircularProgressIndicator(),
               ),
-              AnalyticsEmpty() => _statusBody(const AnalyticsEmptyView()),
+              AnalyticsEmpty() => const AnalyticsEmptyView(),
               AnalyticsLoaded(:final summary) => LoadedAnalytics(
                 summary: summary,
                 currentMonth: _currentMonth(),
                 onMonthSelected: _cubit.selectMonth,
               ),
-              AnalyticsError(:final failure) => _statusBody(
-                AnalyticsErrorView(
-                  failure: failure,
-                  onRetry: () => _cubit.retry(),
-                ),
+              AnalyticsError(:final failure) => AnalyticsErrorView(
+                failure: failure,
+                onRetry: () => _cubit.retry(),
               ),
             },
           ),
