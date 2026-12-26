@@ -3,7 +3,7 @@
 Working agreements for AI agents (and humans) touching this repository.
 Read this before editing anything.
 
-> Last verified against the repo at commit `becb1f4`. If the code and this file
+> Last verified against the repo at commit `f6491e9`. If the code and this file
 > disagree, the code wins — then fix this file in the same PR.
 
 ---
@@ -163,7 +163,9 @@ Visual references are generated with **Google Stitch** before Flutter
 implementation. Always include the `DESIGN-apple.md` constraints in the prompt
 (single accent, no shadows/gradients, RTL-first, Arabic copy) and request both
 light and dark variants. A reference is for layout and hierarchy only — never
-copy generated code; implement in Flutter on top of the layers above.
+copy generated code; implement in Flutter on top of the layers above. Saved
+references live under `docs/design/` (for example
+`docs/design/analytics_stitch.html`).
 
 ### Testing
 

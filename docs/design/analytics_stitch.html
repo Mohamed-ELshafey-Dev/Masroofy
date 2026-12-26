@@ -1,0 +1,371 @@
+<!DOCTYPE html><html dir="rtl" lang="ar"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>التحليلات والمصروفات</title>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&amp;family=Noto+Sans+Arabic:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "surface-container-lowest": "#ffffff",
+            "tertiary-container": "#67686a",
+            "surface-container-highest": "#e2e2e2",
+            "outline": "#727784",
+            "on-tertiary-container": "#e8e8ea",
+            "on-error": "#ffffff",
+            "secondary-container": "#e2dfe1",
+            "inverse-on-surface": "#f0f1f1",
+            "on-surface": "#1a1c1c",
+            "ink-muted": "#7a7a7a",
+            "surface-container": "#eeeeee",
+            "action-blue": "#0066cc",
+            "ink": "#1d1d1f",
+            "primary-fixed": "#d7e3ff",
+            "surface": "#f9f9f9",
+            "primary-container": "#0066cc",
+            "on-secondary-fixed": "#1b1b1d",
+            "tertiary-fixed-dim": "#c6c6c8",
+            "on-tertiary-fixed-variant": "#454749",
+            "error": "#ba1a1a",
+            "on-secondary-fixed-variant": "#474649",
+            "primary-fixed-dim": "#aac7ff",
+            "on-tertiary": "#ffffff",
+            "hairline": "#e0e0e0",
+            "secondary-fixed-dim": "#c8c6c8",
+            "on-background": "#1a1c1c",
+            "surface-container-low": "#f3f3f4",
+            "background": "#f9f9f9",
+            "outline-variant": "#c1c6d5",
+            "surface-tint": "#005cba",
+            "surface-container-high": "#e8e8e8",
+            "on-secondary-container": "#636264",
+            "focus-ring": "#0071e3",
+            "tertiary": "#4e5052",
+            "inverse-primary": "#aac7ff",
+            "on-secondary": "#ffffff",
+            "parchment": "#f5f5f7",
+            "on-error-container": "#93000a",
+            "secondary-fixed": "#e4e2e4",
+            "surface-variant": "#e2e2e2",
+            "tertiary-fixed": "#e2e2e4",
+            "inverse-surface": "#2f3131",
+            "on-tertiary-fixed": "#1a1c1d",
+            "secondary": "#5f5e60",
+            "on-primary-fixed": "#001b3e",
+            "primary": "#004e9f",
+            "on-primary-fixed-variant": "#00458e",
+            "dark-tile": "#272729",
+            "error-container": "#ffdad6",
+            "surface-dim": "#dadada",
+            "on-primary-container": "#dfe8ff",
+            "on-primary": "#ffffff",
+            "on-surface-variant": "#414753",
+            "surface-bright": "#f9f9f9"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "xs": "4px",
+            "base": "8px",
+            "lg": "24px",
+            "md": "17px",
+            "gutter": "24px",
+            "margin-mobile": "20px",
+            "sm": "12px",
+            "xl": "32px",
+            "xxl": "48px",
+            "section": "80px"
+          },
+          "fontFamily": {
+            "display-lg-mobile": ["SF Pro Display", "Noto Sans Arabic", "sans-serif"],
+            "display-lg": ["SF Pro Display", "Noto Sans Arabic", "sans-serif"],
+            "headline-sm": ["SF Pro Display", "Noto Sans Arabic", "sans-serif"],
+            "body-md": ["SF Pro Text", "Noto Sans Arabic", "sans-serif"],
+            "nav-caption": ["SF Pro Text", "Noto Sans Arabic", "sans-serif"],
+            "label-md": ["SF Pro Text", "Noto Sans Arabic", "sans-serif"],
+            "display-md": ["SF Pro Text", "Noto Sans Arabic", "sans-serif"],
+            "display-hero": ["SF Pro Display", "Noto Sans Arabic", "sans-serif"],
+            "body-lg": ["SF Pro Text", "Noto Sans Arabic", "sans-serif"]
+          },
+          "fontSize": {
+            "display-lg-mobile": ["32px", { "lineHeight": "1.15", "letterSpacing": "0", "fontWeight": "600" }],
+            "display-lg": ["40px", { "lineHeight": "1.10", "letterSpacing": "0", "fontWeight": "600" }],
+            "headline-sm": ["21px", { "lineHeight": "1.19", "letterSpacing": "0.01em", "fontWeight": "600" }],
+            "body-md": ["17px", { "lineHeight": "1.47", "letterSpacing": "-0.02em", "fontWeight": "400" }],
+            "nav-caption": ["12px", { "lineHeight": "1.00", "letterSpacing": "-0.01em", "fontWeight": "400" }],
+            "label-md": ["14px", { "lineHeight": "1.43", "letterSpacing": "-0.01em", "fontWeight": "400" }],
+            "display-md": ["34px", { "lineHeight": "1.47", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "display-hero": ["56px", { "lineHeight": "1.07", "letterSpacing": "-0.02em", "fontWeight": "600" }],
+            "body-lg": ["17px", { "lineHeight": "1.24", "letterSpacing": "-0.02em", "fontWeight": "600" }]
+          }
+        },
+      },
+    }
+  </script>
+<style>
+    body {
+      font-family: 'Public Sans', 'Noto Sans Arabic', sans-serif;
+    }
+    .material-symbols-outlined {
+      font-family: 'Material Symbols Outlined';
+      font-weight: normal;
+      font-style: normal;
+      font-size: 24px;
+      line-height: 1;
+      letter-spacing: normal;
+      text-transform: none;
+      display: inline-block;
+      white-space: nowrap;
+      word-wrap: normal;
+      direction: ltr;
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-surface antialiased flex justify-center selection:bg-action-blue selection:text-white">
+<div class="relative flex min-h-screen w-full max-w-md flex-col bg-background shadow-2xl overflow-x-hidden">
+<!-- Top App Header -->
+<header class="flex items-center justify-between px-margin-mobile py-md bg-dark-tile border-b border-white/10">
+<div class="flex items-center gap-base">
+<span class="material-symbols-outlined text-surface-container-highest cursor-pointer hover:text-action-blue transition-colors">calendar_month</span>
+</div>
+<h1 class="text-white text-headline-sm font-semibold">التحليلات والمصروفات</h1>
+<button aria-label="تصفية" class="flex items-center justify-center text-surface-container-highest hover:text-action-blue transition-colors cursor-pointer">
+<span class="material-symbols-outlined">tune</span>
+</button>
+</header>
+<!-- Top: Dark Tile (#272729) -->
+<section class="bg-dark-tile px-margin-mobile pt-lg pb-xl text-white">
+<!-- Month Selector with Blue Arrows -->
+<div class="flex items-center justify-between bg-black/30 rounded-xl p-base mb-lg border border-white/5">
+<button aria-label="الشهر التالي" class="flex items-center justify-center p-base text-action-blue hover:bg-white/10 rounded-lg transition-colors cursor-pointer">
+<span class="material-symbols-outlined">arrow_forward_ios</span>
+</button>
+<div class="flex flex-col items-center">
+<span class="text-white font-semibold text-body-lg">أكتوبر ٢٠٢٣</span>
+<span class="text-ink-muted text-nav-caption">الفترة المالية الحالية</span>
+</div>
+<button aria-label="الشهر السابق" class="flex items-center justify-center p-base text-action-blue hover:bg-white/10 rounded-lg transition-colors cursor-pointer">
+<span class="material-symbols-outlined">arrow_back_ios</span>
+</button>
+</div>
+<!-- Two Large Stats (Income/Expense total, 40px weight 600) with Muted Labels -->
+<div class="grid grid-cols-2 gap-md divide-x divide-x-reverse divide-white/10 pt-xs">
+<div class="flex flex-col pr-xs">
+<span class="text-ink-muted text-label-md mb-xs font-normal">إجمالي الدخل</span>
+<span class="text-white text-display-lg font-semibold tracking-tight">١٤,٢٥٠</span>
+<span class="text-action-blue text-nav-caption mt-xs font-medium flex items-center gap-xs">
+<span class="material-symbols-outlined text-sm">trending_up</span> +١٢٪ هذا الشهر
+          </span>
+</div>
+<div class="flex flex-col pl-xs">
+<span class="text-ink-muted text-label-md mb-xs font-normal">إجمالي المصروفات</span>
+<span class="text-white text-display-lg font-semibold tracking-tight">٨,٣٢٠</span>
+<span class="text-outline-variant text-nav-caption mt-xs font-medium flex items-center gap-xs">
+<span class="material-symbols-outlined text-sm">trending_down</span> +٤٪ عن المعتاد
+          </span>
+</div>
+</div>
+</section>
+<!-- Middle: White Canvas (Monthly Bar Chart Comparison) -->
+<section class="bg-surface-container-lowest px-margin-mobile py-lg border-y border-hairline">
+<div class="flex items-center justify-between gap-3 mb-lg">
+<div class="min-w-0">
+<h2 class="text-ink font-semibold text-headline-sm">المقارنة الشهرية</h2>
+<p class="text-ink-muted text-label-md">مقارنة التدفق المالي لآخر ٤ أشهر</p>
+</div>
+<div class="flex items-center gap-xs bg-parchment rounded-lg p-xs border border-hairline shrink-0">
+<button class="px-sm py-xs text-xs font-semibold rounded bg-surface-container-lowest text-ink shadow-sm whitespace-nowrap">شهري</button>
+<button class="px-sm py-xs text-xs font-medium text-ink-muted hover:text-ink transition-colors whitespace-nowrap">أسبوعي</button>
+</div>
+</div>
+<!-- Bar Chart -->
+<div class="h-52 w-full pt-md flex items-end justify-between gap-base border-b border-hairline pb-base">
+<!-- Month 1: Jul -->
+<div class="flex-1 flex flex-col items-center gap-xs h-full justify-end">
+<div class="w-full flex items-end justify-center gap-1.5 h-40">
+<!-- Income: Blue -->
+<div class="w-3.5 bg-action-blue rounded-t-sm h-[65%]" title="الدخل: ٩,٥٠٠"></div>
+<!-- Expense: Parchment -->
+<div class="w-3.5 bg-surface-container-highest rounded-t-sm h-[45%]" title="المصروف: ٦,٢٠٠"></div>
+</div>
+<span class="text-ink-muted text-nav-caption">يوليو</span>
+</div>
+<!-- Month 2: Aug -->
+<div class="flex-1 flex flex-col items-center gap-xs h-full justify-end">
+<div class="w-full flex items-end justify-center gap-1.5 h-40">
+<div class="w-3.5 bg-action-blue rounded-t-sm h-[80%]" title="الدخل: ١١,٨٠٠"></div>
+<div class="w-3.5 bg-surface-container-highest rounded-t-sm h-[55%]" title="المصروف: ٧,١٠٠"></div>
+</div>
+<span class="text-ink-muted text-nav-caption">أغسطس</span>
+</div>
+<!-- Month 3: Sep -->
+<div class="flex-1 flex flex-col items-center gap-xs h-full justify-end">
+<div class="w-full flex items-end justify-center gap-1.5 h-40">
+<div class="w-3.5 bg-action-blue rounded-t-sm h-[70%]" title="الدخل: ١٠,٢٠٠"></div>
+<div class="w-3.5 bg-surface-container-highest rounded-t-sm h-[50%]" title="المصروف: ٦,٩٠٠"></div>
+</div>
+<span class="text-ink-muted text-nav-caption">سبتمبر</span>
+</div>
+<!-- Month 4: Oct (Current) -->
+<div class="flex-1 flex flex-col items-center gap-xs h-full justify-end relative">
+<div class="w-full flex items-end justify-center gap-1.5 h-40">
+<div class="w-3.5 bg-action-blue rounded-t-sm h-[95%]" title="الدخل: ١٤,٢٥٠"></div>
+<div class="w-3.5 bg-surface-container-highest rounded-t-sm h-[60%]" title="المصروف: ٨,٣٢٠"></div>
+</div>
+<span class="text-ink font-semibold text-nav-caption">أكتوبر</span>
+</div>
+</div>
+<!-- Legend below chart -->
+<div class="flex items-center justify-center gap-lg mt-md">
+<div class="flex items-center gap-base">
+<div class="size-3 rounded-full bg-action-blue"></div>
+<span class="text-body-md text-ink text-sm">الدخل الشهري</span>
+</div>
+<div class="flex items-center gap-base">
+<div class="size-3 rounded-full bg-surface-container-highest border border-hairline"></div>
+<span class="text-body-md text-ink-muted text-sm">المصروفات</span>
+</div>
+</div>
+</section>
+<!-- Bottom: Parchment (#f5f5f7) By Category -->
+<section class="bg-parchment px-margin-mobile py-lg">
+<div class="flex items-center justify-between mb-lg">
+<h2 class="text-ink font-semibold text-headline-sm">حسب الفئة</h2>
+<span class="text-action-blue text-label-md font-medium cursor-pointer hover:underline">عرض الكل</span>
+</div>
+<!-- Donut Chart with Blue Center -->
+<div class="flex flex-col items-center justify-center my-base">
+<div class="relative size-44 flex items-center justify-center">
+<svg class="size-full -rotate-90" viewBox="0 0 36 36">
+<!-- Background circle -->
+<path class="text-surface-container-highest stroke-current" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke-width="3.5"></path>
+<!-- Segment 1: Blue primary (45%) -->
+<path class="text-action-blue stroke-current" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke-dasharray="45, 100" stroke-linecap="round" stroke-width="3.5"></path>
+<!-- Segment 2: Ink dark (25%) -->
+<path class="text-dark-tile stroke-current" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke-dasharray="25, 100" stroke-dashoffset="-45" stroke-linecap="round" stroke-width="3.5"></path>
+<!-- Segment 3: Ink muted (18%) -->
+<path class="text-outline stroke-current" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke-dasharray="18, 100" stroke-dashoffset="-70" stroke-linecap="round" stroke-width="3.5"></path>
+</svg>
+<!-- Blue-centered inner label -->
+<div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+<span class="text-xs text-ink-muted">إجمالي الإنفاق</span>
+<span class="text-action-blue font-bold text-headline-sm">٨,٣٢٠</span>
+<span class="text-[11px] text-ink-muted">ر.س</span>
+</div>
+</div>
+</div>
+<!-- Category List with Dots and Percentages -->
+<div class="mt-lg space-y-sm">
+<!-- Category Item 1 -->
+<div class="flex items-center justify-between p-md bg-surface-container-lowest rounded-xl border border-hairline shadow-sm">
+<div class="flex items-center gap-md">
+<span class="size-3.5 rounded-full bg-action-blue shrink-0"></span>
+<div>
+<p class="text-ink font-semibold text-body-lg">السكن والفواتير</p>
+<p class="text-ink-muted text-xs">إيجار، كهرباء، إنترنت</p>
+</div>
+</div>
+<div class="text-left">
+<p class="text-ink font-bold text-body-lg">٣,٧٤٤ ر.س</p>
+<span class="text-action-blue font-semibold text-xs">٤٥٪</span>
+</div>
+</div>
+<!-- Category Item 2 -->
+<div class="flex items-center justify-between p-md bg-surface-container-lowest rounded-xl border border-hairline shadow-sm">
+<div class="flex items-center gap-md">
+<span class="size-3.5 rounded-full bg-dark-tile shrink-0"></span>
+<div>
+<p class="text-ink font-semibold text-body-lg">المعيشة والتسوق</p>
+<p class="text-ink-muted text-xs">أطعمة، مستلزمات منزلية</p>
+</div>
+</div>
+<div class="text-left">
+<p class="text-ink font-bold text-body-lg">٢,٠٨٠ ر.س</p>
+<span class="text-dark-tile font-semibold text-xs">٢٥٪</span>
+</div>
+</div>
+<!-- Category Item 3 -->
+<div class="flex items-center justify-between p-md bg-surface-container-lowest rounded-xl border border-hairline shadow-sm">
+<div class="flex items-center gap-md">
+<span class="size-3.5 rounded-full bg-outline shrink-0"></span>
+<div>
+<p class="text-ink font-semibold text-body-lg">المواصلات والوقود</p>
+<p class="text-ink-muted text-xs">بنزين، صيانة، مواصلات عامة</p>
+</div>
+</div>
+<div class="text-left">
+<p class="text-ink font-bold text-body-lg">١,٤٩٧ ر.س</p>
+<span class="text-outline font-semibold text-xs">١٨٪</span>
+</div>
+</div>
+<!-- Category Item 4 -->
+<div class="flex items-center justify-between p-md bg-surface-container-lowest rounded-xl border border-hairline shadow-sm">
+<div class="flex items-center gap-md">
+<span class="size-3.5 rounded-full bg-surface-container-highest border border-outline-variant shrink-0"></span>
+<div>
+<p class="text-ink font-semibold text-body-lg">أخرى وتنوع</p>
+<p class="text-ink-muted text-xs">ترفيه، اشتراكات، طوارئ</p>
+</div>
+</div>
+<div class="text-left">
+<p class="text-ink font-bold text-body-lg">٩٩٩ ر.س</p>
+<span class="text-ink-muted font-semibold text-xs">١٢٪</span>
+</div>
+</div>
+</div>
+</section>
+<!-- Bottom Navigation Component (Shared Component: Destination View - Analytics active) -->
+<div class="w-full mt-auto z-20">
+<div class="w-full bg-surface-container-lowest">
+<div class="grid grid-cols-4 border-t border-[#e6edf4] bg-slate-50 px-2 py-2.5">
+<a class="just flex flex-1 flex-col items-center justify-end gap-1 text-[#4573a1]" href="#">
+<div class="text-[#4573a1] flex h-8 items-center justify-center" data-icon="House" data-size="24px" data-weight="regular">
+<svg fill="currentColor" height="24px" viewBox="0 0 256 256" width="24px" xmlns="http://www.w3.org/2000/svg">
+<path d="M218.83,103.77l-80-75.48a1.14,1.14,0,0,1-.11-.11,16,16,0,0,0-21.53,0l-.11.11L37.17,103.77A16,16,0,0,0,32,115.55V208a16,16,0,0,0,16,16H96a16,16,0,0,0,16-16V160h32v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V115.55A16,16,0,0,0,218.83,103.77ZM208,208H160V160a16,16,0,0,0-16-16H112a16,16,0,0,0-16,16v48H48V115.55l.11-.1L128,40l79.9,75.43.11.1Z"></path>
+</svg>
+</div>
+<p class="text-[#4573a1] text-xs font-medium leading-normal tracking-[0.015em]">الرئيسية</p>
+</a>
+<a class="just flex flex-1 flex-col items-center justify-end gap-1 text-[#4573a1]" href="#">
+<div class="text-[#4573a1] flex h-8 items-center justify-center" data-icon="ArrowsLeftRight" data-size="24px" data-weight="regular">
+<svg fill="currentColor" height="24px" viewBox="0 0 256 256" width="24px" xmlns="http://www.w3.org/2000/svg">
+<path d="M213.66,181.66l-32,32a8,8,0,0,1-11.32-11.32L188.69,184H48a8,8,0,0,1,0-16H188.69l-18.35-18.34a8,8,0,0,1,11.32-11.32l32,32A8,8,0,0,1,213.66,181.66Zm-139.32-64a8,8,0,0,0,11.32-11.32L67.31,88H208a8,8,0,0,0,0-16H67.31L85.66,53.66A8,8,0,0,0,74.34,42.34l-32,32a8,8,0,0,0,0,11.32Z"></path>
+</svg>
+</div>
+<p class="text-[#4573a1] text-xs font-medium leading-normal tracking-[0.015em]">المعاملات</p>
+</a>
+<a class="just flex flex-1 flex-col items-center justify-end gap-1 rounded-full text-[#0c141d]" href="#">
+<div class="text-[#0c141d] flex h-8 items-center justify-center" data-icon="ChartPie" data-size="24px" data-weight="fill">
+<svg fill="currentColor" height="24px" viewBox="0 0 256 256" width="24px" xmlns="http://www.w3.org/2000/svg">
+<path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,16a88,88,0,0,1,71.87,37.27L128,118.76Zm0,176a88,88,0,0,1-71.87-37.27L207.89,91.12A88,88,0,0,1,128,216Z"></path>
+</svg>
+</div>
+<p class="text-[#0c141d] text-xs font-medium leading-normal tracking-[0.015em]">التحليلات</p>
+</a>
+<a class="just flex flex-1 flex-col items-center justify-end gap-1 text-[#4573a1]" href="#">
+<div class="text-[#4573a1] flex h-8 items-center justify-center" data-icon="Gear" data-size="24px" data-weight="regular">
+<svg fill="currentColor" height="24px" viewBox="0 0 256 256" width="24px" xmlns="http://www.w3.org/2000/svg">
+<path d="M128,80a48,48,0,1,0,48,48A48.05,48.05,0,0,0,128,80Zm0,80a32,32,0,1,1,32-32A32,32,0,0,1,128,160Zm88-29.84q.06-2.16,0-4.32l14.92-18.64a8,8,0,0,0,1.48-7.06,107.21,107.21,0,0,0-10.88-26.25,8,8,0,0,0-6-3.93l-23.72-2.64q-1.48-1.56-3-3L186,40.54a8,8,0,0,0-3.94-6,107.71,107.71,0,0,0-26.25-10.87,8,8,0,0,0-7.06,1.49L130.16,40Q128,40,125.84,40L107.2,25.11a8,8,0,0,0-7.06-1.48A107.6,107.6,0,0,0,73.89,34.51a8,8,0,0,0-3.93,6L67.32,64.27q-1.56,1.49-3,3L40.54,70a8,8,0,0,0-6,3.94,107.71,107.71,0,0,0-10.87,26.25,8,8,0,0,0,1.49,7.06L40,125.84Q40,128,40,130.16L25.11,148.8a8,8,0,0,0-1.48,7.06,107.21,107.21,0,0,0,10.88,26.25,8,8,0,0,0,6,3.93l23.72,2.64q1.49,1.56,3,3L70,215.46a8,8,0,0,0,3.94,6,107.71,107.71,0,0,0,26.25,10.87,8,8,0,0,0,7.06-1.49L125.84,216q2.16.06,4.32,0l18.64,14.92a8,8,0,0,0,7.06,1.48,107.21,107.21,0,0,0,26.25-10.88,8,8,0,0,0,3.93-6l2.64-23.72q1.56-1.48,3-3L215.46,186a8,8,0,0,0,6-3.94,107.71,107.71,0,0,0,10.87-26.25,8,8,0,0,0-1.49-7.06Zm-16.1-6.5a73.93,73.93,0,0,1,0,8.68,8,8,0,0,0,1.74,5.48l14.19,17.73a91.57,91.57,0,0,1-6.23,15L187,173.11a8,8,0,0,0-5.1,2.64,74.11,74.11,0,0,1-6.14,6.14,8,8,0,0,0-2.64,5.1l-2.51,22.58a91.32,91.32,0,0,1-15,6.23l-17.74-14.19a8,8,0,0,0-5-1.75h-.48a73.93,73.93,0,0,1-8.68,0,8,8,0,0,0-5.48,1.74L100.45,215.8a91.57,91.57,0,0,1-15-6.23L82.89,187a8,8,0,0,0-2.64-5.1,74.11,74.11,0,0,1-6.14-6.14,8,8,0,0,0-5.1-2.64L46.43,170.6a91.32,91.32,0,0,1-6.23-15l14.19-17.74a8,8,0,0,0,1.74-5.48,73.93,73.93,0,0,1,0-8.68,8,8,0,0,0-1.74-5.48L40.2,100.45a91.57,91.57,0,0,1,6.23-15L69,82.89a8,8,0,0,0,5.1-2.64,74.11,74.11,0,0,1,6.14-6.14A8,8,0,0,0,82.89,69L85.4,46.43a91.32,91.32,0,0,1,15-6.23l17.74,14.19a8,8,0,0,0,5.48,1.74,73.93,73.93,0,0,1,8.68,0,8,8,0,0,0,5.48-1.74L155.55,40.2a91.57,91.57,0,0,1,15,6.23L173.11,69a8,8,0,0,0,2.64,5.1,74.11,74.11,0,0,1,6.14,6.14,8,8,0,0,0,5.1,2.64l22.58,2.51a91.32,91.32,0,0,1,6.23,15l-14.19,17.74A8,8,0,0,0,199.87,123.66Z"></path>
+</svg>
+</div>
+<p class="text-[#4573a1] text-xs font-medium leading-normal tracking-[0.015em]">الإعدادات</p>
+</a>
+</div>
+</div>
+</div>
+</div>
+</body></html>
