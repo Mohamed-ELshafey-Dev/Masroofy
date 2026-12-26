@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hydrated_bloc/hydrated_bloc.dart';
 import 'package:masroofy/core/error/result.dart';
+import 'package:masroofy/core/scroll/app_scroll_behavior.dart';
 import 'package:masroofy/core/utils/transaction_type.dart';
 import 'package:masroofy/features/settings/presentation/cubit/settings_cubit.dart';
 import 'package:masroofy/features/transactions/domain/entities/transaction_entity.dart';
@@ -69,6 +70,23 @@ void main() {
     expect(
       tester.widget<MaterialApp>(find.byType(MaterialApp)).theme?.brightness,
       Brightness.light,
+    );
+  });
+
+  testWidgets('MasroofyApp installs AppScrollBehavior app-wide', (
+    tester,
+  ) async {
+    final settings = SettingsCubit();
+    addTearDown(settings.close);
+
+    await tester.pumpWidget(
+      BlocProvider.value(value: settings, child: const MasroofyApp()),
+    );
+    await tester.pumpAndSettle();
+
+    expect(
+      tester.widget<MaterialApp>(find.byType(MaterialApp)).scrollBehavior,
+      isA<AppScrollBehavior>(),
     );
   });
 

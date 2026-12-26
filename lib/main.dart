@@ -6,6 +6,7 @@ import 'package:path_provider/path_provider.dart';
 import 'l10n/app_localizations.dart';
 import 'core/localization/locale_resolver.dart';
 import 'core/observers/app_bloc_observer.dart';
+import 'core/scroll/app_scroll_behavior.dart';
 import 'core/theme/app_theme.dart';
 import 'features/shell/presentation/pages/app_shell.dart';
 import 'features/settings/presentation/cubit/settings_cubit.dart';
@@ -37,6 +38,7 @@ class MasroofyApp extends StatelessWidget {
       builder: (context, settings) {
         return MaterialApp(
           debugShowCheckedModeBanner: false,
+          scrollBehavior: const AppScrollBehavior(),
           onGenerateTitle: (context) => AppLocalizations.of(context)!.appTitle,
           theme: AppTheme.light,
           darkTheme: AppTheme.dark,
