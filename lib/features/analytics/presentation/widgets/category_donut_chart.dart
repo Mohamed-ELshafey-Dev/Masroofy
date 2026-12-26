@@ -74,7 +74,7 @@ class CategoryDonutChart extends StatelessWidget {
                         value: categories[i].amountMinor.toDouble(),
                         color: analyticsCategoryTint(
                           primary: scheme.primary,
-                          onSurface: scheme.onSurface,
+                          surface: scheme.surfaceContainerHigh,
                           index: i,
                         ),
                         radius: 24,

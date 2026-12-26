@@ -64,7 +64,7 @@ class CategoryBreakdownSection extends StatelessWidget {
                   ),
                   color: analyticsCategoryTint(
                     primary: scheme.primary,
-                    onSurface: scheme.onSurface,
+                    surface: scheme.surfaceContainerHigh,
                     index: i,
                   ),
                   currencyCode: summary.currencyCode,
