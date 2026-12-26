@@ -11,7 +11,8 @@ class AnalyticsSummary extends Equatable {
   /// First day of the selected month in local time.
   final DateTime selectedMonth;
 
-  /// The last four months ending at [selectedMonth], oldest first.
+  /// The last `GetAnalyticsSummaryUseCase.monthlyWindowMonths` months ending
+  /// at [selectedMonth], oldest first.
   final List<MonthlyTotal> monthlyTotals;
 
   /// Selected-month expense totals by category, largest first.
