@@ -3,8 +3,8 @@
 ## Where I Am
 
 - Phase: 2 — State management (Bloc/Cubit) complete; validation fixes and docs finished
-- Current topic: Analytics presentation — cubit and states
-- Last thing I did: committed `AnalyticsCubit` and sealed states with bloc tests; 209 tests green and `flutter analyze` clean.
+- Current topic: Analytics presentation — cubit retry and selectedMonth accessor
+- Last thing I did: added `AnalyticsCubit.selectedMonth` and `retry()` with bloc tests; 211 tests green and `flutter analyze` clean.
 
 ## What I Built So Far
 
@@ -20,7 +20,7 @@
 - [x] Amount paste feedback — invisible/whitespace characters are stripped silently; other disallowed characters keep the previous value and show the inline amount error with its glyph, clearing on valid input; en/ar widget and formatter tests
 - [x] Note length validation — `AppConstants.maxDescriptionLength = 500`, checked in `AddTransactionUseCase` by Unicode code points after amount and category validation; Drift `description` column allows 1000 UTF-16 units (deliberately 2x) with a guard linking it to the constant; localized en/ar message with the 500 limit; user text is never truncated; tests cover 500/501, emoji boundaries, end-to-end use-case + repository with in-memory DB, localizer, and en/ar inline error with glyph
 - [x] Analytics domain — `AnalyticsSummary`, `MonthlyTotal`, `CategoryTotal`, and `GetAnalyticsSummaryUseCase`; active currency only, 4-month window ending at selected month oldest first with zero-filled months, selected-month expenses by category largest first and ties by name; tests cover empty, mixed currencies, month boundaries, year boundary, 5-months-back exclusion, zero-fill, and ordering
-- [x] Analytics presentation (cubit/states only) — sealed Equatable `AnalyticsState` variants and `@injectable AnalyticsCubit`; load cancels any previous subscription, selectMonth and setCurrency recompute from last data without re-subscribing, Empty only for an empty transaction list, close cancels the subscription; fake-based bloc tests cover success, empty, error, retry, month/currency selection, selected month retention, and close
+- [x] Analytics presentation (cubit/states only) — sealed Equatable `AnalyticsState` variants and `@injectable AnalyticsCubit`; load cancels any previous subscription, selectMonth and setCurrency recompute from last data without re-subscribing, `selectedMonth` exposes the active month, `retry()` reloads with the current currency/month and is a no-op before load, Empty only for an empty transaction list, close cancels the subscription; fake-based bloc tests cover success, empty, error, retry after failure preserving the selected month, month/currency selection, selected month retention, and close
 - [x] Bloc/Cubit state management — sealed Equatable states, Failure objects in error states, cubits map use case results to states; input parsing boundary documented in AGENT_INSTRUCTIONS
 - [x] TransactionsCubit — watches the stream, search/type filters, delete with confirmation, silent reload, delete failure keeps list visible including `TransactionsFilteredEmpty` via `TransactionsFilteredActionFailed`
 - [x] Transactions screen — loading/empty/loaded/filtered-empty/error states, reusable overflow-safe TransactionRow, AppChoiceChip, localized categories
@@ -32,7 +32,7 @@
 - [x] Android backup disabled for privacy — `allowBackup="false"`, `fullBackupContent` and `dataExtractionRules` XML exclude all backup and device transfer
 - [x] Unused `google_generative_ai` dependency removed; `pubspec.lock` refreshed
 - [x] Structural refactor — every custom widget in its own file under `presentation/widgets/` (shared ones in `core/widgets/`), `AppTheme` split under `core/theme/`, oversized tests split with helpers; both transactions screens under 150 lines (142 and 120)
-- [x] Test suite — 209 tests: unit, use-case, bloc_test, widget en/ar RTL, in-memory repository, DI-backed app flow
+- [x] Test suite — 211 tests: unit, use-case, bloc_test, widget en/ar RTL, in-memory repository, DI-backed app flow
 - [x] GitHub Actions CI workflow (analyze + test)
 - [ ] Release signing + applicationId finalized — deliberately deferred by the owner; committed HEAD signs release builds with the DEBUG key and uses applicationId com.masroofy.masroofy; both must be finished before any build is distributed or uploaded
 
@@ -52,4 +52,4 @@ Standing instruction: never push to git — commit locally only; the owner pushe
 
 ## What I'm Trying to Do Right Now
 
-Analytics cubit and states are complete: 209/209 tests green, `flutter analyze` clean. Next is the Analytics screen UI or Phase 3 (categories table, budgets, migrations) when the owner decides; receipt scan remains postponed and voice input is post-V1.
+Analytics cubit and states are complete: 211/211 tests green, `flutter analyze` clean. Next is the Analytics screen UI or Phase 3 (categories table, budgets, migrations) when the owner decides; receipt scan remains postponed and voice input is post-V1.

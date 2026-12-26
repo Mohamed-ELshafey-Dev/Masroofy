@@ -29,6 +29,9 @@ class AnalyticsCubit extends Cubit<AnalyticsState> {
   /// The currency used for analytics totals.
   String get currencyCode => _currencyCode;
 
+  /// The selected month, or null before [load] has been called.
+  DateTime? get selectedMonth => _selectedMonth;
+
   /// Loads the watch stream for [currencyCode] and [month].
   Future<void> load({
     required String currencyCode,
@@ -48,6 +51,15 @@ class AnalyticsCubit extends Cubit<AnalyticsState> {
     }
     if (isClosed) return;
     _subscription = _watchTransactions().listen(_onData);
+  }
+
+  /// Reloads using the current currency and selected month.
+  ///
+  /// Does nothing if [load] has never been called.
+  Future<void> retry() async {
+    final month = _selectedMonth;
+    if (month == null) return;
+    await load(currencyCode: _currencyCode, month: month);
   }
 
   /// Recomputes the summary for [month] without re-subscribing.
