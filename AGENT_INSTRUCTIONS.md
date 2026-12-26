@@ -3,7 +3,7 @@
 Working agreements for AI agents (and humans) touching this repository.
 Read this before editing anything.
 
-> Last verified against the repo at commit `b439ed4`. If the code and this file
+> Last verified against the repo at commit `becb1f4`. If the code and this file
 > disagree, the code wins — then fix this file in the same PR.
 
 ---
@@ -19,11 +19,10 @@ Phase 3 (categories/budgets and migrations) per the career roadmap.
 - Done: `transactions` domain + data layers, use cases (add/delete/watch/filter),
   `TransactionsCubit` + Transactions screen, `AddTransactionCubit` + manual entry
   form, `GetDashboardSummaryUseCase` + `DashboardCubit` + Dashboard screen,
-  Analytics domain + `AnalyticsCubit`/states, hydrated `SettingsCubit` +
-  Settings screen, bottom-tab shell, money parser/formatter with minor units +
-  currency codes, en/ar localization.
-- Not started: categories feature, chat-style Quick Add, Analytics screen, AI
-  (Gemini / ML Kit).
+  Analytics domain + `AnalyticsCubit`/states + Analytics screen, hydrated
+  `SettingsCubit` + Settings screen, bottom-tab shell, money parser/formatter
+  with minor units + currency codes, en/ar localization.
+- Not started: categories feature, chat-style Quick Add, AI (Gemini / ML Kit).
 - The receipt-scan feature is postponed; voice input is post-V1. Do not start them.
 
 ---
@@ -236,7 +235,7 @@ lib/
 │   ├── dashboard/{domain,presentation}/
 │   ├── settings/presentation/      → SettingsCubit + SettingsScreen
 │   ├── shell/presentation/         → AppShell bottom tabs
-│   ├── analytics/                  → domain + cubit/states
+│   ├── analytics/                  → domain + cubit/states/screen/widgets
 │   └── quick_add/                  → scaffolded (not started)
 ├── l10n/              → ARB sources + generated localizations
 ├── injection.dart     → configureDependencies()
