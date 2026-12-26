@@ -3,7 +3,7 @@
 Working agreements for AI agents (and humans) touching this repository.
 Read this before editing anything.
 
-> Last verified against the repo at commit `5cd94f5`. If the code and this file
+> Last verified against the repo at commit `f342c64`. If the code and this file
 > disagree, the code wins — then fix this file in the same PR.
 
 ---
@@ -154,6 +154,7 @@ building any screen or widget.
   `ink-muted-48`.
 - Touch targets are at least 44×44 on every tappable element.
 - Typography: SF Pro + Cairo for Arabic. Numerals stay Western digits (`123`).
+- Scroll physics are app-wide via `AppScrollBehavior`: bouncing on iOS, clamping on Android; don't set per-list `physics`.
 - Charts: category charts carry visible text labels; time-axis charts do **not**
   mirror in RTL.
 
@@ -226,6 +227,7 @@ lib/
 │   ├── error/         → Failure hierarchy, Result<T>
 │   ├── localization/  → failure/category localizers, locale resolver
 │   ├── observers/     → AppBlocObserver
+│   ├── scroll/        → AppScrollBehavior (platform-specific scroll physics)
 │   ├── theme/         → AppTheme light/dark
 │   ├── utils/         → constants, TransactionType, money parser/formatter
 │   └── widgets/       → MoneyText, AppChoiceChip

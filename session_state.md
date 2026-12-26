@@ -3,8 +3,8 @@
 ## Where I Am
 
 - Phase: 2 — State management (Bloc/Cubit) complete; validation fixes and docs finished
-- Current topic: Analytics screen uses AnalyticsTitle as its Scaffold AppBar
-- Last thing I did: moved the Analytics screen title into a shared dark `AppBar` backed by `AnalyticsTitle` across all states, removed the old title strip and duplicate header title, and added app bar assertions in widget tests; 229 tests green and `flutter analyze` clean.
+- Current topic: Platform-native scroll physics wired app-wide with `AppScrollBehavior`
+- Last thing I did: added `AppScrollBehavior` (bouncing on iOS, clamping on Android, Material defaults elsewhere), set it as `MaterialApp.scrollBehavior`, and added platform/root wiring tests; 233 tests green and `flutter analyze` clean.
 
 ## What I Built So Far
 
@@ -30,10 +30,11 @@
 - [x] SettingsCubit (Hydrated) + Settings screen — theme mode, language (follow device/en/ar), currency with helper text; defaults system/null/EGP, fallback locale Arabic
 - [x] App shell with five bottom tabs and Quick Add route; root `MasroofyApp` bound to settings theme/locale and bloc observer
 - [x] Design tokens aligned with DESIGN-apple.md (single accent, no red/green income vs expense, 44px+ targets, directional layouts)
+- [x] Platform-native scroll physics — `AppScrollBehavior` (bouncing + range-maintaining on iOS, clamping + range-maintaining on Android, Material defaults on other platforms) set via root `MaterialApp.scrollBehavior`; tests cover both targets, fallback, and root wiring (233 total)
 - [x] Android backup disabled for privacy — `allowBackup="false"`, `fullBackupContent` and `dataExtractionRules` XML exclude all backup and device transfer
 - [x] Unused `google_generative_ai` dependency removed; `pubspec.lock` refreshed
 - [x] Structural refactor — every custom widget in its own file under `presentation/widgets/` (shared ones in `core/widgets/`), `AppTheme` split under `core/theme/`, oversized tests split with helpers; both transactions screens under 150 lines (142 and 120)
-- [x] Test suite — 229 tests: unit, use-case, bloc_test, widget en/ar RTL, in-memory repository, DI-backed app flow
+- [x] Test suite — 233 tests: unit, use-case, bloc_test, widget en/ar RTL, in-memory repository, DI-backed app flow
 - [x] GitHub Actions CI workflow (analyze + test)
 - [ ] Release signing + applicationId finalized — deliberately deferred by the owner; committed HEAD signs release builds with the DEBUG key and uses applicationId com.masroofy.masroofy; both must be finished before any build is distributed or uploaded
 
@@ -53,4 +54,4 @@ Standing instruction: never push to git — commit locally only; the owner pushe
 
 ## What I'm Trying to Do Right Now
 
-Analytics screen is complete and refined against the Stitch reference: 229/229 tests green, `flutter analyze` clean. Next is Phase 3 (categories table, budgets, migrations) when the owner decides; receipt scan remains postponed and voice input is post-V1.
+Analytics screen is complete and refined against the Stitch reference; platform-native scroll physics are wired through `AppScrollBehavior`. 233/233 tests green, `flutter analyze` clean. Next is Phase 3 (categories table, budgets, migrations) when the owner decides; receipt scan remains postponed and voice input is post-V1.
