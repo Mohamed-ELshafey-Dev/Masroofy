@@ -26,6 +26,7 @@ class AnalyticsMonthSelector extends StatelessWidget {
     final localeName = Localizations.localeOf(context).toLanguageTag();
     final selected = DateTime(selectedMonth.year, selectedMonth.month);
     final current = DateTime(currentMonth.year, currentMonth.month);
+    final isCurrentMonth = selected == current;
     final canGoNext = selected.isBefore(current);
     final isRtl = Directionality.of(context) == TextDirection.rtl;
 
@@ -87,12 +88,24 @@ class AnalyticsMonthSelector extends StatelessWidget {
                         ),
                       ),
                     ),
-                    const SizedBox(height: 4),
-                    Text(
-                      l10n.currentFinancialPeriod,
-                      textAlign: TextAlign.center,
-                      style: theme.textTheme.labelMedium?.copyWith(
-                        color: tokens.bodyMuted,
+                    Visibility(
+                      key: const ValueKey('analytics-current-period-caption'),
+                      visible: isCurrentMonth,
+                      maintainSize: true,
+                      maintainAnimation: true,
+                      maintainState: true,
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const SizedBox(height: 4),
+                          Text(
+                            l10n.currentFinancialPeriod,
+                            textAlign: TextAlign.center,
+                            style: theme.textTheme.labelMedium?.copyWith(
+                              color: tokens.bodyMuted,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ],

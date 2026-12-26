@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:masroofy/core/error/failure.dart';
 import 'package:masroofy/core/error/result.dart';
 import 'package:masroofy/core/utils/transaction_type.dart';
+import 'package:masroofy/features/analytics/presentation/widgets/analytics_month_selector.dart';
 import 'package:masroofy/features/transactions/domain/entities/transaction_entity.dart';
 
 import '../../../../helpers/analytics_screen_test_helpers.dart' as helpers;
@@ -97,6 +98,48 @@ void main() {
       ),
       findsOneWidget,
     );
+  });
+
+  testWidgets('Arabic current-period caption shows only for current month', (
+    tester,
+  ) async {
+    await harness.pumpScreen(tester, locale: const Locale('ar'));
+    repository.emit(
+      Success([
+        helpers.analyticsScreenEntity(
+          id: 1,
+          date: DateTime(2026, 8, 5),
+          amountMinor: 100000,
+          type: TransactionType.income,
+        ),
+      ]),
+    );
+    await tester.pumpAndSettle();
+
+    final selector = find.byType(AnalyticsMonthSelector);
+    final caption = find.byKey(
+      const ValueKey('analytics-current-period-caption'),
+    );
+    final previous = find.byKey(const ValueKey('analytics-previous-month'));
+    final next = find.byKey(const ValueKey('analytics-next-month'));
+    final height = tester.getSize(selector).height;
+
+    expect(find.text('أغسطس 2026'), findsOneWidget);
+    expect(find.text('الفترة المالية الحالية'), findsOneWidget);
+    expect(tester.widget<Visibility>(caption).visible, isTrue);
+
+    await tester.tap(previous);
+    await tester.pumpAndSettle();
+    expect(find.text('يوليو 2026'), findsOneWidget);
+    expect(tester.widget<Visibility>(caption).visible, isFalse);
+    expect(find.text('الفترة المالية الحالية').hitTestable(), findsNothing);
+    expect(tester.getSize(selector).height, height);
+
+    await tester.tap(next);
+    await tester.pumpAndSettle();
+    expect(find.text('أغسطس 2026'), findsOneWidget);
+    expect(tester.widget<Visibility>(caption).visible, isTrue);
+    expect(tester.getSize(selector).height, height);
   });
 
   testWidgets(
