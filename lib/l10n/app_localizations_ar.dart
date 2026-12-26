@@ -174,4 +174,45 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get retry => 'إعادة المحاولة';
+
+  @override
+  String get monthlyComparison => 'المقارنة الشهرية';
+
+  @override
+  String get monthlyComparisonEmpty => 'لا توجد بيانات في هذه الأشهر';
+
+  @override
+  String get byCategory => 'حسب الفئة';
+
+  @override
+  String get categoryBreakdownEmpty => 'لا توجد مصروفات في هذا الشهر';
+
+  @override
+  String get totalSpending => 'إجمالي الإنفاق';
+
+  @override
+  String get previousMonth => 'الشهر السابق';
+
+  @override
+  String get nextMonth => 'الشهر التالي';
+
+  @override
+  String percentLabel(int percent) {
+    return '$percent%';
+  }
+
+  @override
+  String monthlyBarSemantics(String month, String income, String expense) {
+    return '$month: الدخل $income، المصروف $expense';
+  }
+
+  @override
+  String categoryShareSemantics(String category, String amount, int percent) {
+    return '$category: $amount، $percent%';
+  }
+
+  @override
+  String spendingDonutSemantics(String total, String categories) {
+    return 'إجمالي الإنفاق $total. الفئات: $categories';
+  }
 }

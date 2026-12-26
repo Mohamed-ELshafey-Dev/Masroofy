@@ -153,5 +153,51 @@
   "currencyHelper": "Changing currency only affects new transactions and dashboard totals. Existing amounts are never converted or relabeled.",
   "@currencyHelper": { "description": "Helper text on the currency setting explaining its scope" },
   "retry": "Retry",
-  "@retry": { "description": "Button to retry a failed load" }
+  "@retry": { "description": "Button to retry a failed load" },
+
+  "monthlyComparison": "Monthly comparison",
+  "@monthlyComparison": { "description": "Heading for the four-month bar chart section on Analytics" },
+  "monthlyComparisonEmpty": "No data in these months",
+  "@monthlyComparisonEmpty": { "description": "Message in the monthly comparison section when all four months are zero" },
+  "byCategory": "By category",
+  "@byCategory": { "description": "Heading for the category breakdown section on Analytics" },
+  "categoryBreakdownEmpty": "No expenses in this month",
+  "@categoryBreakdownEmpty": { "description": "Message in the category section when the selected month has no expenses" },
+  "totalSpending": "Total spending",
+  "@totalSpending": { "description": "Label in the center of the category donut chart" },
+  "previousMonth": "Previous month",
+  "@previousMonth": { "description": "Semantics label for the previous-month button" },
+  "nextMonth": "Next month",
+  "@nextMonth": { "description": "Semantics label for the next-month button" },
+  "percentLabel": "{percent}%",
+  "@percentLabel": {
+    "description": "Percentage with a Western-digit value",
+    "placeholders": { "percent": { "type": "int" } }
+  },
+  "monthlyBarSemantics": "{month}: income {income}, expense {expense}",
+  "@monthlyBarSemantics": {
+    "description": "Screen-reader label for one month's income and expense bars",
+    "placeholders": {
+      "month": { "type": "String" },
+      "income": { "type": "String" },
+      "expense": { "type": "String" }
+    }
+  },
+  "categoryShareSemantics": "{category}: {amount}, {percent}%",
+  "@categoryShareSemantics": {
+    "description": "Screen-reader label for one category's amount and percentage",
+    "placeholders": {
+      "category": { "type": "String" },
+      "amount": { "type": "String" },
+      "percent": { "type": "int" }
+    }
+  },
+  "spendingDonutSemantics": "Total spending {total}. Categories: {categories}",
+  "@spendingDonutSemantics": {
+    "description": "Screen-reader label for the category donut chart",
+    "placeholders": {
+      "total": { "type": "String" },
+      "categories": { "type": "String" }
+    }
+  }
 }

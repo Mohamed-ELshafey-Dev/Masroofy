@@ -421,6 +421,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Retry'**
   String get retry;
+
+  /// Heading for the four-month bar chart section on Analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly comparison'**
+  String get monthlyComparison;
+
+  /// Message in the monthly comparison section when all four months are zero
+  ///
+  /// In en, this message translates to:
+  /// **'No data in these months'**
+  String get monthlyComparisonEmpty;
+
+  /// Heading for the category breakdown section on Analytics
+  ///
+  /// In en, this message translates to:
+  /// **'By category'**
+  String get byCategory;
+
+  /// Message in the category section when the selected month has no expenses
+  ///
+  /// In en, this message translates to:
+  /// **'No expenses in this month'**
+  String get categoryBreakdownEmpty;
+
+  /// Label in the center of the category donut chart
+  ///
+  /// In en, this message translates to:
+  /// **'Total spending'**
+  String get totalSpending;
+
+  /// Semantics label for the previous-month button
+  ///
+  /// In en, this message translates to:
+  /// **'Previous month'**
+  String get previousMonth;
+
+  /// Semantics label for the next-month button
+  ///
+  /// In en, this message translates to:
+  /// **'Next month'**
+  String get nextMonth;
+
+  /// Percentage with a Western-digit value
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}%'**
+  String percentLabel(int percent);
+
+  /// Screen-reader label for one month's income and expense bars
+  ///
+  /// In en, this message translates to:
+  /// **'{month}: income {income}, expense {expense}'**
+  String monthlyBarSemantics(String month, String income, String expense);
+
+  /// Screen-reader label for one category's amount and percentage
+  ///
+  /// In en, this message translates to:
+  /// **'{category}: {amount}, {percent}%'**
+  String categoryShareSemantics(String category, String amount, int percent);
+
+  /// Screen-reader label for the category donut chart
+  ///
+  /// In en, this message translates to:
+  /// **'Total spending {total}. Categories: {categories}'**
+  String spendingDonutSemantics(String total, String categories);
 }
 
 class _AppLocalizationsDelegate

@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hydrated_bloc/hydrated_bloc.dart';
 import 'package:masroofy/core/error/result.dart';
 import 'package:masroofy/core/theme/app_theme.dart';
+import 'package:masroofy/features/analytics/presentation/pages/analytics_screen.dart';
 import 'package:masroofy/features/settings/presentation/cubit/settings_cubit.dart';
 import 'package:masroofy/features/transactions/domain/entities/transaction_entity.dart';
 import 'package:masroofy/features/transactions/presentation/pages/add_transaction_screen.dart';
@@ -62,9 +63,7 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('includes all five destinations with a 56px bar', (
-    tester,
-  ) async {
+  testWidgets('includes all five destinations with a 56px bar', (tester) async {
     await pumpShell(tester);
 
     for (final label in [
@@ -105,8 +104,9 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('shell-tab-3')));
     await tester.pumpAndSettle();
 
+    expect(find.byType(AnalyticsScreen), findsOneWidget);
     expect(find.text('Analytics'), findsWidgets);
-    expect(find.text('Coming soon'), findsOneWidget);
+    expect(find.text('No transactions yet'), findsOneWidget);
     expect(
       tester.getSemantics(find.byKey(const ValueKey('shell-tab-3'))),
       isSemantics(label: 'Analytics', isSelected: true),
@@ -131,10 +131,7 @@ void main() {
 
     expect(find.byType(AddTransactionScreen), findsOneWidget);
     expect(find.text('Add Transaction'), findsWidgets);
-    expect(
-      find.byKey(const ValueKey('add-transaction-save')),
-      findsOneWidget,
-    );
+    expect(find.byKey(const ValueKey('add-transaction-save')), findsOneWidget);
 
     await tester.pageBack();
     await tester.pumpAndSettle();
@@ -160,7 +157,11 @@ void main() {
   testWidgets('renders Arabic tab labels in RTL without overflow', (
     tester,
   ) async {
-    await pumpShell(tester, locale: const Locale('ar'), size: const Size(320, 640));
+    await pumpShell(
+      tester,
+      locale: const Locale('ar'),
+      size: const Size(320, 640),
+    );
 
     expect(tester.takeException(), isNull);
     expect(

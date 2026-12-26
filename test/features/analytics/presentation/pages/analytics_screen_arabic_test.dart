@@ -1,0 +1,132 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:masroofy/core/error/failure.dart';
+import 'package:masroofy/core/error/result.dart';
+import 'package:masroofy/core/utils/transaction_type.dart';
+import 'package:masroofy/features/transactions/domain/entities/transaction_entity.dart';
+
+import '../../../../helpers/analytics_screen_test_helpers.dart' as helpers;
+import '../../../../helpers/fake_transaction_repository.dart';
+
+void main() {
+  late helpers.AnalyticsScreenHarness harness;
+  late FakeTransactionRepository repository;
+
+  setUp(() {
+    harness = helpers.AnalyticsScreenHarness()..setUp();
+    repository = harness.repository;
+  });
+
+  tearDown(() => harness.tearDown());
+
+  testWidgets('Arabic empty state stays RTL and localized', (tester) async {
+    await harness.pumpScreen(tester, locale: const Locale('ar'));
+    repository.emit(const Success(<TransactionEntity>[]));
+    await tester.pumpAndSettle();
+
+    expect(find.text('لا توجد معاملات بعد'), findsOneWidget);
+    expect(find.byKey(const ValueKey('analytics-month-label')), findsNothing);
+  });
+
+  testWidgets('Arabic empty month keeps the selector and section messages', (
+    tester,
+  ) async {
+    await harness.pumpScreen(tester, locale: const Locale('ar'));
+    repository.emit(
+      Success([
+        helpers.analyticsScreenEntity(
+          id: 1,
+          date: DateTime(2026, 1, 5),
+          amountMinor: 1000,
+          type: TransactionType.income,
+        ),
+      ]),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('أغسطس 2026'), findsOneWidget);
+    expect(find.text('لا توجد بيانات في هذه الأشهر'), findsOneWidget);
+    expect(find.text('لا توجد مصروفات في هذا الشهر'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('analytics-total-income')),
+        matching: find.text('0.00 EGP'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const ValueKey('analytics-previous-month')),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('Arabic error shows localized failure and retry reloads', (
+    tester,
+  ) async {
+    await harness.pumpScreen(tester, locale: const Locale('ar'));
+    repository.emit(const Failed(DatabaseFailure('db down')));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text('تعذّر إتمام العملية. يرجى المحاولة مرة أخرى.'),
+      findsOneWidget,
+    );
+    expect(find.text('إعادة المحاولة'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('analytics-retry')));
+    await tester.pump();
+    expect(repository.watchCallCount, 2);
+
+    repository.emit(
+      Success([
+        helpers.analyticsScreenEntity(
+          id: 2,
+          date: DateTime(2026, 8, 5),
+          amountMinor: 4000,
+        ),
+      ]),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('أغسطس 2026'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('analytics-total-expense')),
+        matching: find.text('40.00 EGP'),
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets(
+    'Arabic month navigation keeps RTL and disables next at current',
+    (tester) async {
+      await harness.pumpScreen(tester, locale: const Locale('ar'));
+      repository.emit(
+        Success([
+          helpers.analyticsScreenEntity(
+            id: 1,
+            date: DateTime(2026, 7, 5),
+            amountMinor: 2000,
+            type: TransactionType.income,
+          ),
+        ]),
+      );
+      await tester.pumpAndSettle();
+
+      final previous = find.byKey(const ValueKey('analytics-previous-month'));
+      final next = find.byKey(const ValueKey('analytics-next-month'));
+      expect(find.text('أغسطس 2026'), findsOneWidget);
+      expect(tester.widget<IconButton>(next).onPressed, isNull);
+
+      await tester.tap(previous);
+      await tester.pumpAndSettle();
+      expect(find.text('يوليو 2026'), findsOneWidget);
+      expect(tester.widget<IconButton>(next).onPressed, isNotNull);
+
+      await tester.tap(next);
+      await tester.pumpAndSettle();
+      expect(find.text('أغسطس 2026'), findsOneWidget);
+      expect(tester.widget<IconButton>(next).onPressed, isNull);
+    },
+  );
+}

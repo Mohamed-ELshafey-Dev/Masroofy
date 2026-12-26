@@ -175,4 +175,45 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get retry => 'Retry';
+
+  @override
+  String get monthlyComparison => 'Monthly comparison';
+
+  @override
+  String get monthlyComparisonEmpty => 'No data in these months';
+
+  @override
+  String get byCategory => 'By category';
+
+  @override
+  String get categoryBreakdownEmpty => 'No expenses in this month';
+
+  @override
+  String get totalSpending => 'Total spending';
+
+  @override
+  String get previousMonth => 'Previous month';
+
+  @override
+  String get nextMonth => 'Next month';
+
+  @override
+  String percentLabel(int percent) {
+    return '$percent%';
+  }
+
+  @override
+  String monthlyBarSemantics(String month, String income, String expense) {
+    return '$month: income $income, expense $expense';
+  }
+
+  @override
+  String categoryShareSemantics(String category, String amount, int percent) {
+    return '$category: $amount, $percent%';
+  }
+
+  @override
+  String spendingDonutSemantics(String total, String categories) {
+    return 'Total spending $total. Categories: $categories';
+  }
 }

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'app_color_tokens.dart';
 import 'input_decoration_theme.dart';
 import 'text_theme.dart';
 
@@ -26,6 +27,7 @@ ThemeData buildTheme({
     useMaterial3: true,
     brightness: scheme.brightness,
     colorScheme: scheme,
+    extensions: const <ThemeExtension<dynamic>>[AppColorTokens.standard],
     scaffoldBackgroundColor: scaffoldBackgroundColor,
     canvasColor: scaffoldBackgroundColor,
     dividerColor: hairline,

@@ -65,5 +65,17 @@
   "languageEnglish": "الإنجليزية",
   "languageArabic": "العربية",
   "currencyHelper": "تغيير العملة يؤثر فقط على المعاملات الجديدة وإجماليات لوحة الرئيسية. لا يتم تحويل المبالغ الحالية أو تغيير عملتها.",
-  "retry": "إعادة المحاولة"
+  "retry": "إعادة المحاولة",
+
+  "monthlyComparison": "المقارنة الشهرية",
+  "monthlyComparisonEmpty": "لا توجد بيانات في هذه الأشهر",
+  "byCategory": "حسب الفئة",
+  "categoryBreakdownEmpty": "لا توجد مصروفات في هذا الشهر",
+  "totalSpending": "إجمالي الإنفاق",
+  "previousMonth": "الشهر السابق",
+  "nextMonth": "الشهر التالي",
+  "percentLabel": "{percent}%",
+  "monthlyBarSemantics": "{month}: الدخل {income}، المصروف {expense}",
+  "categoryShareSemantics": "{category}: {amount}، {percent}%",
+  "spendingDonutSemantics": "إجمالي الإنفاق {total}. الفئات: {categories}"
 }

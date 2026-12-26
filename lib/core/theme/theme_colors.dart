@@ -19,6 +19,17 @@ abstract final class ThemeColors {
   static const Color surfaceElevatedDark = Color(0xFF1C1C1E);
   static const Color surfaceElevatedDark2 = Color(0xFF2C2C2E);
 
+  /// Near-black tile 1 — dark editorial tiles in both themes.
+  static const Color surfaceTile1 = Color(0xFF272729);
+
+  /// Primary on dark tiles; Action Blue is too dark on tile 1.
+  static const Color primaryOnDark = Color(0xFF2997FF);
+
+  static const Color onDark = Color(0xFFFFFFFF);
+
+  /// Muted copy on dark tiles.
+  static const Color bodyMuted = Color(0xFFCCCCCC);
+
   static const Color hairlineLight = Color(0xFFE0E0E0);
   static const Color hairlineDark = Color(0xFF38383A);
 

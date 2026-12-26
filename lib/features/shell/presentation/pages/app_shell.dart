@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 
 import '../../../../l10n/app_localizations.dart';
+import '../../../analytics/presentation/pages/analytics_screen.dart';
 import '../../../dashboard/presentation/pages/dashboard_screen.dart';
 import '../../../settings/presentation/pages/settings_screen.dart';
 import '../../../transactions/presentation/pages/add_transaction_screen.dart';
 import '../../../transactions/presentation/pages/transactions_screen.dart';
-import '../widgets/analytics_placeholder.dart';
 import '../widgets/bottom_tab_bar.dart';
 import '../widgets/shell_destination.dart';
 
@@ -34,7 +34,7 @@ class _AppShellState extends State<AppShell> {
     return switch (_selectedIndex) {
       0 => const DashboardScreen(),
       1 => const TransactionsScreen(),
-      3 => const AnalyticsPlaceholder(),
+      3 => const AnalyticsScreen(),
       4 => const SettingsScreen(),
       _ => const DashboardScreen(),
     };
