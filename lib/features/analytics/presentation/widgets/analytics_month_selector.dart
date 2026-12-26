@@ -20,6 +20,7 @@ class AnalyticsMonthSelector extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
     final tokens = context.colorTokens;
     final l10n = AppLocalizations.of(context)!;
     final localeName = Localizations.localeOf(context).toLanguageTag();
@@ -42,7 +43,7 @@ class AnalyticsMonthSelector extends StatelessWidget {
         tooltip: tooltip,
         onPressed: onPressed,
         icon: Icon(icon),
-        iconSize: 24,
+        iconSize: 18,
         padding: EdgeInsets.zero,
         style: IconButton.styleFrom(
           minimumSize: const Size.square(44),
@@ -53,37 +54,60 @@ class AnalyticsMonthSelector extends StatelessWidget {
       );
     }
 
-    return Row(
-      children: [
-        button(
-          key: const ValueKey('analytics-previous-month'),
-          icon: isRtl ? Icons.chevron_right : Icons.chevron_left,
-          tooltip: l10n.previousMonth,
-          onPressed: () => onMonthSelected(previous),
-        ),
-        Expanded(
-          child: Padding(
-            padding: const EdgeInsetsDirectional.symmetric(horizontal: 8),
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Text(
-                analyticsMonthLabel(selected, localeName),
-                key: const ValueKey('analytics-month-label'),
-                textAlign: TextAlign.center,
-                style: theme.textTheme.titleLarge?.copyWith(
-                  color: tokens.onDark,
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: scheme.scrim.withValues(alpha: 0.30),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: tokens.onDark.withValues(alpha: 0.05)),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(8),
+        child: Row(
+          children: [
+            button(
+              key: const ValueKey('analytics-previous-month'),
+              icon: isRtl ? Icons.arrow_forward_ios : Icons.arrow_back_ios_new,
+              tooltip: l10n.previousMonth,
+              onPressed: () => onMonthSelected(previous),
+            ),
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsetsDirectional.symmetric(horizontal: 8),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        analyticsMonthLabel(selected, localeName),
+                        key: const ValueKey('analytics-month-label'),
+                        textAlign: TextAlign.center,
+                        style: theme.textTheme.titleLarge?.copyWith(
+                          color: tokens.onDark,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      l10n.currentFinancialPeriod,
+                      textAlign: TextAlign.center,
+                      style: theme.textTheme.labelMedium?.copyWith(
+                        color: tokens.bodyMuted,
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),
-          ),
+            button(
+              key: const ValueKey('analytics-next-month'),
+              icon: isRtl ? Icons.arrow_back_ios_new : Icons.arrow_forward_ios,
+              tooltip: l10n.nextMonth,
+              onPressed: canGoNext ? () => onMonthSelected(next) : null,
+            ),
+          ],
         ),
-        button(
-          key: const ValueKey('analytics-next-month'),
-          icon: isRtl ? Icons.chevron_left : Icons.chevron_right,
-          tooltip: l10n.nextMonth,
-          onPressed: canGoNext ? () => onMonthSelected(next) : null,
-        ),
-      ],
+      ),
     );
   }
 }

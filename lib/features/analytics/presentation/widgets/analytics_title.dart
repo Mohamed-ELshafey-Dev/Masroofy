@@ -12,8 +12,9 @@ class AnalyticsTitle extends StatelessWidget {
     final theme = Theme.of(context);
     final tokens = context.colorTokens;
     return Text(
-      AppLocalizations.of(context)!.analytics,
+      AppLocalizations.of(context)!.analyticsTitle,
       key: const ValueKey('analytics-title'),
+      textAlign: TextAlign.center,
       style: theme.textTheme.headlineSmall?.copyWith(color: tokens.onDark),
     );
   }

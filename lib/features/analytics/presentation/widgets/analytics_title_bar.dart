@@ -16,10 +16,7 @@ class AnalyticsTitleBar extends StatelessWidget {
         bottom: false,
         child: Padding(
           padding: const EdgeInsetsDirectional.fromSTEB(20, 12, 20, 12),
-          child: const Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: AnalyticsTitle(),
-          ),
+          child: const Center(child: AnalyticsTitle()),
         ),
       ),
     );

@@ -77,5 +77,11 @@
   "percentLabel": "{percent}%",
   "monthlyBarSemantics": "{month}: الدخل {income}، المصروف {expense}",
   "categoryShareSemantics": "{category}: {amount}، {percent}%",
-  "spendingDonutSemantics": "إجمالي الإنفاق {total}. الفئات: {categories}"
+  "spendingDonutSemantics": "إجمالي الإنفاق {total}. الفئات: {categories}",
+
+  "analyticsTitle": "التحليلات والمصروفات",
+  "currentFinancialPeriod": "الفترة المالية الحالية",
+  "monthlyComparisonSubtitle": "مقارنة التدفق المالي لآخر 4 أشهر",
+  "monthlyIncome": "الدخل الشهري",
+  "expenses": "المصروفات"
 }

@@ -54,6 +54,14 @@ class CategoryDonutChart extends StatelessWidget {
           child: Stack(
             alignment: Alignment.center,
             children: [
+              Container(
+                width: 164,
+                height: 164,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(color: scheme.outlineVariant, width: 24),
+                ),
+              ),
               PieChart(
                 PieChartData(
                   centerSpaceRadius: 58,

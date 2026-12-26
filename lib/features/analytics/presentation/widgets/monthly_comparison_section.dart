@@ -39,7 +39,14 @@ class MonthlyComparisonSection extends StatelessWidget {
                 color: scheme.onSurface,
               ),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 4),
+            Text(
+              l10n.monthlyComparisonSubtitle,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: scheme.onSurfaceVariant,
+              ),
+            ),
+            const SizedBox(height: 20),
             if (!hasData)
               AnalyticsSectionMessage(message: l10n.monthlyComparisonEmpty)
             else ...[

@@ -24,6 +24,8 @@ class AnalyticsTotals extends StatelessWidget {
     final amountStyle = theme.textTheme.displayMedium?.copyWith(
       color: tokens.onDark,
       fontWeight: FontWeight.w600,
+      height: 1.1,
+      letterSpacing: -0.374,
     );
 
     Widget stat({

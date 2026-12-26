@@ -24,6 +24,7 @@ void main() {
     repository.emit(const Success(<TransactionEntity>[]));
     await tester.pumpAndSettle();
 
+    expect(find.text('التحليلات والمصروفات'), findsOneWidget);
     expect(find.text('لا توجد معاملات بعد'), findsOneWidget);
     expect(find.byKey(const ValueKey('analytics-month-label')), findsNothing);
   });
@@ -44,6 +45,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    expect(find.text('التحليلات والمصروفات'), findsOneWidget);
     expect(find.text('أغسطس 2026'), findsOneWidget);
     expect(find.text('لا توجد بيانات في هذه الأشهر'), findsOneWidget);
     expect(find.text('لا توجد مصروفات في هذا الشهر'), findsOneWidget);

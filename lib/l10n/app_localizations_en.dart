@@ -216,4 +216,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String spendingDonutSemantics(String total, String categories) {
     return 'Total spending $total. Categories: $categories';
   }
+
+  @override
+  String get analyticsTitle => 'Analytics & Expenses';
+
+  @override
+  String get currentFinancialPeriod => 'Current financial period';
+
+  @override
+  String get monthlyComparisonSubtitle =>
+      'Financial flow comparison for the last 4 months';
+
+  @override
+  String get monthlyIncome => 'Monthly income';
+
+  @override
+  String get expenses => 'Expenses';
 }

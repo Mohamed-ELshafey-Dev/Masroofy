@@ -56,7 +56,12 @@ class MonthlyComparisonChart extends StatelessWidget {
                 minY: 0,
                 alignment: BarChartAlignment.spaceAround,
                 gridData: const FlGridData(show: false),
-                borderData: FlBorderData(show: false),
+                borderData: FlBorderData(
+                  show: true,
+                  border: Border(
+                    bottom: BorderSide(color: scheme.outlineVariant),
+                  ),
+                ),
                 barTouchData: const BarTouchData(enabled: false),
                 titlesData: FlTitlesData(
                   topTitles: const AxisTitles(
@@ -78,6 +83,7 @@ class MonthlyComparisonChart extends StatelessWidget {
                         if (index < 0 || index >= monthlyTotals.length) {
                           return const SizedBox.shrink();
                         }
+                        final isCurrent = index == monthlyTotals.length - 1;
                         return SideTitleWidget(
                           meta: meta,
                           space: 8,
@@ -89,7 +95,10 @@ class MonthlyComparisonChart extends StatelessWidget {
                               abbreviated: true,
                             ),
                             style: theme.textTheme.labelMedium?.copyWith(
-                              color: scheme.onSurfaceVariant,
+                              color: isCurrent
+                                  ? scheme.onSurface
+                                  : scheme.onSurfaceVariant,
+                              fontWeight: isCurrent ? FontWeight.w600 : null,
                             ),
                           ),
                         );
@@ -101,18 +110,18 @@ class MonthlyComparisonChart extends StatelessWidget {
                   for (var i = 0; i < monthlyTotals.length; i++)
                     BarChartGroupData(
                       x: i,
-                      barsSpace: 4,
+                      barsSpace: 6,
                       barRods: [
                         BarChartRodData(
                           toY: monthlyTotals[i].incomeMinor.toDouble(),
                           color: scheme.primary,
-                          width: 10,
+                          width: 12,
                           borderRadius: barRadius,
                         ),
                         BarChartRodData(
                           toY: monthlyTotals[i].expenseMinor.toDouble(),
                           color: scheme.outline,
-                          width: 10,
+                          width: 12,
                           borderRadius: barRadius,
                         ),
                       ],

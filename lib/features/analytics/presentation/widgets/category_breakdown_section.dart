@@ -41,7 +41,7 @@ class CategoryBreakdownSection extends StatelessWidget {
                 color: scheme.onSurface,
               ),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 20),
             if (!hasData)
               AnalyticsSectionMessage(message: l10n.categoryBreakdownEmpty)
             else ...[
@@ -51,9 +51,9 @@ class CategoryBreakdownSection extends StatelessWidget {
                   totalMinor: totalMinor,
                 ),
               ),
-              const SizedBox(height: 20),
+              const SizedBox(height: 24),
               for (var i = 0; i < categories.length; i++) ...[
-                if (i > 0) Divider(height: 1, color: scheme.outlineVariant),
+                if (i > 0) const SizedBox(height: 12),
                 CategoryBreakdownRow(
                   key: ValueKey('analytics-category-row-$i'),
                   name: localizeCategory(categories[i].category, languageCode),

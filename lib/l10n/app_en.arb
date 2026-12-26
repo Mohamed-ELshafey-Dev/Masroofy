@@ -199,5 +199,15 @@
       "total": { "type": "String" },
       "categories": { "type": "String" }
     }
-  }
+  },
+  "analyticsTitle": "Analytics & Expenses",
+  "@analyticsTitle": { "description": "Analytics screen header title" },
+  "currentFinancialPeriod": "Current financial period",
+  "@currentFinancialPeriod": { "description": "Caption under the selected month on Analytics" },
+  "monthlyComparisonSubtitle": "Financial flow comparison for the last 4 months",
+  "@monthlyComparisonSubtitle": { "description": "Subtitle under the Monthly comparison heading" },
+  "monthlyIncome": "Monthly income",
+  "@monthlyIncome": { "description": "Legend label for income bars on Analytics" },
+  "expenses": "Expenses",
+  "@expenses": { "description": "Legend label for expense bars on Analytics" }
 }

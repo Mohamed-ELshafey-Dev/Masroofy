@@ -67,7 +67,9 @@ void main() {
     await emitLoadedAugust();
     await tester.pumpAndSettle();
 
+    expect(find.text('Analytics & Expenses'), findsOneWidget);
     expect(find.text('August 2026'), findsOneWidget);
+    expect(find.text('Current financial period'), findsOneWidget);
     expect(
       find.descendant(
         of: find.byKey(const ValueKey('analytics-total-income')),
@@ -83,9 +85,13 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('Monthly comparison'), findsOneWidget);
+    expect(
+      find.text('Financial flow comparison for the last 4 months'),
+      findsOneWidget,
+    );
     expect(find.text('By category'), findsOneWidget);
-    expect(find.text('Income'), findsOneWidget);
-    expect(find.text('Expense'), findsOneWidget);
+    expect(find.text('Monthly income'), findsOneWidget);
+    expect(find.text('Expenses'), findsOneWidget);
     expect(find.byType(BarChart), findsOneWidget);
     expect(find.byType(PieChart), findsOneWidget);
     expect(

@@ -487,6 +487,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Total spending {total}. Categories: {categories}'**
   String spendingDonutSemantics(String total, String categories);
+
+  /// Analytics screen header title
+  ///
+  /// In en, this message translates to:
+  /// **'Analytics & Expenses'**
+  String get analyticsTitle;
+
+  /// Caption under the selected month on Analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Current financial period'**
+  String get currentFinancialPeriod;
+
+  /// Subtitle under the Monthly comparison heading
+  ///
+  /// In en, this message translates to:
+  /// **'Financial flow comparison for the last 4 months'**
+  String get monthlyComparisonSubtitle;
+
+  /// Legend label for income bars on Analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly income'**
+  String get monthlyIncome;
+
+  /// Legend label for expense bars on Analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Expenses'**
+  String get expenses;
 }
 
 class _AppLocalizationsDelegate

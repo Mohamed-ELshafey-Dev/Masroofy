@@ -27,21 +27,18 @@ class AnalyticsHeader extends StatelessWidget {
       child: SafeArea(
         bottom: false,
         child: Padding(
-          padding: const EdgeInsetsDirectional.fromSTEB(20, 12, 20, 24),
+          padding: const EdgeInsetsDirectional.fromSTEB(20, 16, 20, 28),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: AnalyticsTitle(),
-              ),
-              const SizedBox(height: 16),
+              const AnalyticsTitle(),
+              const SizedBox(height: 20),
               AnalyticsMonthSelector(
                 selectedMonth: summary.selectedMonth,
                 currentMonth: currentMonth,
                 onMonthSelected: onMonthSelected,
               ),
-              const SizedBox(height: 20),
+              const SizedBox(height: 24),
               AnalyticsTotals(summary: summary),
             ],
           ),

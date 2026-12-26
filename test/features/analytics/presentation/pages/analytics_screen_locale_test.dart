@@ -67,7 +67,12 @@ void main() {
     expect(tester.takeException(), isNull);
     final screen = find.byType(AnalyticsScreen);
     expect(Directionality.of(tester.element(screen)), TextDirection.rtl);
+    expect(find.text('التحليلات والمصروفات'), findsOneWidget);
+    expect(find.text('الفترة المالية الحالية'), findsOneWidget);
     expect(find.text('المقارنة الشهرية'), findsOneWidget);
+    expect(find.text('مقارنة التدفق المالي لآخر 4 أشهر'), findsOneWidget);
+    expect(find.text('الدخل الشهري'), findsOneWidget);
+    expect(find.text('المصروفات'), findsOneWidget);
     expect(find.text('حسب الفئة'), findsOneWidget);
     expect(find.text('إجمالي الدخل'), findsOneWidget);
     expect(find.text('إجمالي المصروفات'), findsOneWidget);
@@ -93,8 +98,8 @@ void main() {
         matching: find.byType(Icon),
       ),
     );
-    expect(previousIcon.icon, Icons.chevron_right);
-    expect(nextIcon.icon, Icons.chevron_left);
+    expect(previousIcon.icon, Icons.arrow_forward_ios);
+    expect(nextIcon.icon, Icons.arrow_back_ios_new);
     expectNoArabicIndicDigits(tester);
   });
 

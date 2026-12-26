@@ -22,15 +22,21 @@ class MonthlyComparisonLegend extends StatelessWidget {
       color: scheme.onSurface,
     );
 
-    Widget item(Color color, String label) {
+    Widget item(Color color, String label, {bool outlined = false}) {
       return Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           ExcludeSemantics(
             child: Container(
-              width: 10,
-              height: 10,
-              decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+              width: 12,
+              height: 12,
+              decoration: BoxDecoration(
+                color: color,
+                shape: BoxShape.circle,
+                border: outlined
+                    ? Border.all(color: scheme.outlineVariant)
+                    : null,
+              ),
             ),
           ),
           const SizedBox(width: 8),
@@ -44,8 +50,8 @@ class MonthlyComparisonLegend extends StatelessWidget {
       spacing: 24,
       runSpacing: 8,
       children: [
-        item(incomeColor, l10n.income),
-        item(expenseColor, l10n.expense),
+        item(incomeColor, l10n.monthlyIncome),
+        item(expenseColor, l10n.expenses, outlined: true),
       ],
     );
   }
