@@ -27,6 +27,7 @@ dependencies:
   speech_to_text: ^7.4.0
   path: ^1.9.1
   equatable: ^2.1.0
+  material_ui: ^1.14.0
 
 dev_dependencies:
   flutter_test:

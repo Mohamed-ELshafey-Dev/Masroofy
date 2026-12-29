@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Inline validation error with an icon and error-colored message.
 class InlineError extends StatelessWidget {

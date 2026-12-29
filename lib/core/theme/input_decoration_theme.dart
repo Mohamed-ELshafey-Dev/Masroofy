@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Shared input decoration theme with 11px radius and scheme-colored borders.
 InputDecorationTheme buildInputDecorationTheme({

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Empty message rendered inside a loaded analytics section.
 class AnalyticsSectionMessage extends StatelessWidget {

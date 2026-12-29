@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Compact summary card showing an icon, label, and amount.
 class StatCard extends StatelessWidget {

@@ -1,5 +1,4 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:masroofy/core/theme/app_theme.dart';
 import 'package:masroofy/core/utils/transaction_type.dart';
@@ -42,12 +41,7 @@ class TransactionsScreenHarness {
         theme: AppTheme.light,
         locale: locale,
         supportedLocales: const [Locale('en'), Locale('ar')],
-        localizationsDelegates: const [
-          AppLocalizations.delegate,
-          GlobalMaterialLocalizations.delegate,
-          GlobalWidgetsLocalizations.delegate,
-          GlobalCupertinoLocalizations.delegate,
-        ],
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
         home: TransactionsScreen(cubit: cubit),
       ),
     );

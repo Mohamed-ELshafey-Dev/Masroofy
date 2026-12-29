@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Tappable settings row with icon, title, current value, and optional helper.
 class SettingsRow extends StatelessWidget {

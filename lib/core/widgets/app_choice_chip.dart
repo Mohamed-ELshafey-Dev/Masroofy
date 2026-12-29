@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Pill-shaped choice chip with a 44px touch-target floor and a non-color-only
 /// selected state (border, check glyph, and primary text).

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Theme tokens; DESIGN-apple.md is the source of truth and must change first.
 abstract final class ThemeColors {

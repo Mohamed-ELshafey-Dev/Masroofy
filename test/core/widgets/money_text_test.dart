@@ -1,5 +1,4 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:masroofy/core/widgets/money_text.dart';
 import 'package:masroofy/l10n/app_localizations.dart';
@@ -9,12 +8,7 @@ void main() {
     await tester.pumpWidget(
       const MaterialApp(
         locale: Locale('ar'),
-        localizationsDelegates: [
-          AppLocalizations.delegate,
-          GlobalMaterialLocalizations.delegate,
-          GlobalWidgetsLocalizations.delegate,
-          GlobalCupertinoLocalizations.delegate,
-        ],
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: [Locale('en'), Locale('ar')],
         home: Scaffold(
           body: Directionality(

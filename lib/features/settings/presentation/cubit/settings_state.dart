@@ -1,5 +1,5 @@
 import 'package:equatable/equatable.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Sealed settings state; [locale] is null while following the device locale.
 sealed class SettingsState extends Equatable {
